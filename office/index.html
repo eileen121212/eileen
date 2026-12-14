@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>린세무사 사무실</title>
-<meta name="claude:search" content="A cozy illustrated office building with hand-drawn doodle stick-figure workers and an uploadable personal character where each room is a team or a part of personal life. Tap a room to see and manage its to-do list, check items off, and track the main goal shown in a banner. It looks like a cutaway dollhouse building beside a river, like a gamified task manager or virtual office dashboard.">
+<meta name="claude:search" content="A cozy illustrated office building with hand-drawn pastel doodle workers and an uploadable personal character where each room is a team or a part of personal life. Tap a room to see and manage its to-do list, check items off, and track the main goal shown in a banner. It looks like a cutaway dollhouse building beside a river, like a gamified task manager or virtual office dashboard.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -28,7 +28,7 @@ h1{font:400 clamp(34px,7vw,50px)/1.05 Jua,sans-serif;margin:4px 0 6px}
 .mebar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:-4px 0 14px;color:var(--mute);font-size:14px}.mebar button{border:0;border-radius:999px;background:var(--card);color:var(--me);font-weight:700;padding:0 16px;min-height:44px}
 .stage{position:relative;border-radius:20px;overflow:hidden;background:#9fd3f0}
 .view{overflow:auto;max-height:68vh;touch-action:pan-x pan-y}
-.view svg{display:block;width:100%;height:auto;transform-origin:0 0}
+.view svg{display:block;width:100%;max-width:none;height:auto}
 .zoom{position:absolute;bottom:10px;right:10px;display:flex;gap:4px;background:#1d2f45cc;border-radius:999px;padding:4px}
 .zoom button{width:44px;height:44px;border:0;border-radius:50%;background:none;color:#fff;font-size:20px}
 .zoom output{align-self:center;color:#fff;font-size:14px;width:48px;text-align:center}
@@ -68,7 +68,6 @@ li .x:hover{background:var(--card2)}
 .foot{margin-top:14px;font-size:13px;color:var(--mute);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .foot button{border:0;background:none;color:var(--mute);text-decoration:underline;min-height:44px}
 .save{font-size:13px;color:var(--mute)}
-@media(prefers-reduced-motion:no-preference){.view svg{transition:transform .2s}}
 </style>
 </head>
 <body>
@@ -126,12 +125,22 @@ const show=r=>filt==='all'||(filt==='me')===!!r.p;
 
 const X0=120,W=220,FH=118,TOP=110;
 const fy=f=>TOP+(5-f)*FH;
-const INK='#3b2f2a';
-function tube(d,w){return `<path d="${d}" stroke="${INK}" stroke-width="${w+5}" fill="none"/><path d="${d}" stroke="#fff" stroke-width="${w}" fill="none"/>`}
-function doodle(x,y,v){const k=v%4;
- const arms=[[`M${x-9} ${y+24}q-10 8-12 18`,`M${x+9} ${y+24}q10 8 12 18`],[`M${x-9} ${y+24}q-12-6-12-20`,`M${x+9} ${y+24}q10 8 12 18`],[`M${x-8} ${y+24}q-6 8 4 4`,`M${x+8} ${y+24}q6 8-4 4`],[`M${x-9} ${y+24}q-10 8-12 18`,`M${x+9} ${y+24}q14 -2 14-18`]][k];
- const face=[`<ellipse cx="${x-6}" cy="${y+1}" rx="2" ry="2.6" fill="${INK}"/><ellipse cx="${x+6}" cy="${y+1}" rx="2" ry="2.6" fill="${INK}"/><path d="M${x-3} ${y+7}q3 3 6 0" stroke="${INK}" stroke-width="1.8" fill="none"/>`,`<path d="M${x-9} ${y+2}q3-4 6 0M${x+3} ${y+2}q3-4 6 0" stroke="${INK}" stroke-width="2" fill="none"/><path d="M${x-3} ${y+7}q3 4 6 0z" fill="#e2584a"/>`,`<ellipse cx="${x-6}" cy="${y+1}" rx="2" ry="2.6" fill="${INK}"/><ellipse cx="${x+6}" cy="${y+1}" rx="2" ry="2.6" fill="${INK}"/><ellipse cx="${x}" cy="${y+8}" rx="2" ry="2.5" fill="none" stroke="${INK}" stroke-width="1.6"/>`,`<path d="M${x-9} ${y}l5 2-5 2M${x+9} ${y}l-5 2 5 2" stroke="${INK}" stroke-width="1.8" fill="none"/><path d="M${x-3} ${y+7}q3 3 6 0" stroke="${INK}" stroke-width="1.8" fill="none"/>`][(v>>1)%4];
- return `<g stroke-linecap="round" stroke-linejoin="round"><ellipse cx="${x}" cy="${y+58}" rx="15" ry="3" fill="#0002"/>${tube(`M${x-5} ${y+38}q-2 10-5 18`,5)}${tube(`M${x+5} ${y+38}q2 10 5 18`,5)}<path d="M${x-10} ${y+20}q-3 22 2 22h16q5 0 2-22z" fill="#fff" stroke="${INK}" stroke-width="2.6"/>${tube(arms[0],4.5)}${tube(arms[1],4.5)}<circle cx="${x}" cy="${y}" r="17" fill="#fff" stroke="${INK}" stroke-width="2.6"/><ellipse cx="${x-10}" cy="${y+6}" rx="4" ry="2.6" fill="#f7a7b4" opacity=".75"/><ellipse cx="${x+10}" cy="${y+6}" rx="4" ry="2.6" fill="#f7a7b4" opacity=".75"/>${face}</g>`}
+const INK='#4a4040';
+function tube(d,w){return `<path d="${d}" stroke="${INK}" stroke-width="${w+3.4}" fill="none"/><path d="${d}" stroke="#fff" stroke-width="${w}" fill="none"/>`}
+function doodle(x,y,v){
+ const sh=['#f5d38f','#a9cdee','#7d8cab','#f4c3cf','#bfe3cf'][v%5],pa=['#d9cfa6','#8d8f99','#c9b48c','#6f7f9f'][v%4],k=v%3,hs=(v>>1)%3;
+ const arm=[[`M${x-13} ${y+24}q-2 8 0 14`,`M${x+13} ${y+24}q2 8 0 14`],[`M${x-13} ${y+24}q-2 8 0 14`,`M${x+13} ${y+25}q4 -8 -8 -10`],[`M${x-13} ${y+24}q-10 -4 -10 -18`,`M${x+13} ${y+24}q2 8 0 14`]][k];
+ const hair=[`<path d="M${x-9} ${y-12}l-3 7M${x-4} ${y-14}l-3 8M${x+1} ${y-15}l-3 8M${x+6} ${y-14}l-3 8M${x+11} ${y-11}l-3 6" stroke="${INK}" stroke-width="1.6" fill="none"/>`,
+  `<circle cx="${x}" cy="${y-21}" r="6.5" fill="#fff" stroke="${INK}" stroke-width="2"/><path d="M${x-4} ${y-22}q4-3 8 0M${x-3} ${y-19}q3-2 6 0" stroke="${INK}" stroke-width="1.3" fill="none"/><path d="M${x-8} ${y-10}q2 4 0 8M${x-4} ${y-11}q2 4 0 8M${x+4} ${y-11}q-2 4 0 8M${x+8} ${y-10}q-2 4 0 8" stroke="${INK}" stroke-width="1.4" fill="none"/>`,
+  `<path d="M${x-16} ${y-4}q4-14 18-13q-4 5-2 9M${x+3} ${y-13}q8 0 12 8" stroke="${INK}" stroke-width="1.6" fill="none"/>`][hs];
+ const mouth=[`<ellipse cx="${x}" cy="${y+10}" rx="1.6" ry="2.1" fill="none" stroke="${INK}" stroke-width="1.4"/>`,`<path d="M${x-3} ${y+9}q3 3 6 0" stroke="${INK}" stroke-width="1.5" fill="none"/>`,`<path d="M${x-2} ${y+10}h4" stroke="${INK}" stroke-width="1.5"/>`][(v>>2)%3];
+ return `<g filter="url(#hand)" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="${x}" cy="${y+58}" rx="15" ry="2.6" fill="#0002"/>
+ <path d="M${x-10} ${y+38}h20l1.5 17h-8.5l-3-10-3 10h-8.5z" fill="${pa}" stroke="${INK}" stroke-width="2"/>
+ ${tube(arm[0],4.2)}${tube(arm[1],4.2)}
+ <path d="M${x-10} ${y+16}q10-3 20 0l6 8-5 3.5-2-2.5v14h-18v-14l-2 2.5-5-3.5z" fill="${sh}" stroke="${INK}" stroke-width="2"/>
+ <circle cx="${x}" cy="${y}" r="17" fill="#fff" stroke="${INK}" stroke-width="2.2"/>${hair}
+ <circle cx="${x-5.5}" cy="${y+3}" r="1.7" fill="${INK}"/><circle cx="${x+5.5}" cy="${y+3}" r="1.7" fill="${INK}"/>${mouth}
+ <ellipse cx="${x-10}" cy="${y+7}" rx="3.2" ry="2" fill="#f6b8bf" opacity=".55"/><ellipse cx="${x+10}" cy="${y+7}" rx="3.2" ry="2" fill="#f6b8bf" opacity=".55"/></g>`}
 function me(cx,bot,h,k){if(meImg){const y=bot-h/2;return `<g><clipPath id="mc${cx}${bot}"><circle cx="${cx}" cy="${y}" r="${h/2-2}"/></clipPath><circle cx="${cx}" cy="${y}" r="${h/2}" fill="#fff" stroke="#f08c6c" stroke-width="3"/><image href="${meImg}" x="${cx-h/2}" y="${y-h/2}" width="${h}" height="${h}" preserveAspectRatio="xMidYMid slice" clip-path="url(#mc${cx}${bot})"/></g>`}
  const r=k==='me1'?208/220:264/220;return `<image href="${k}.png" x="${cx-h*r/2}" y="${bot-h}" width="${h*r}" height="${h}"/>`}
 function roomSvg(r){
@@ -140,7 +149,7 @@ function roomSvg(r){
  let fx='';
  if(r.p){fx=`<rect x="${x+20}" y="${y+60}" width="70" height="26" rx="10" fill="#e79a86"/><rect x="${x+16}" y="${y+52}" width="78" height="14" rx="7" fill="#f2b3a1"/><circle cx="${x+175}" cy="${y+64}" r="16" fill="#7bb36a"/><rect x="${x+170}" y="${y+76}" width="10" height="20" fill="#9a6b45"/>`+me(x+125,y+102,72,'me2')}
  else if(r.id==='ceo'){fx=`<rect x="${x+168}" y="${y+36}" width="36" height="58" fill="#b88a5c"/><rect x="${x+172}" y="${y+42}" width="28" height="6" fill="#e9c46a"/><rect x="${x+172}" y="${y+56}" width="28" height="6" fill="#7fa8c9"/><circle cx="${x+26}" cy="${y+62}" r="14" fill="#7bb36a"/><rect x="${x+21}" y="${y+72}" width="10" height="22" fill="#9a6b45"/>`+me(x+105,y+96,66,'me1')+`<rect x="${x+50}" y="${y+84}" width="110" height="18" rx="3" fill="#9a6b45"/><rect x="${x+50}" y="${y+84}" width="110" height="4" fill="#b88a5c"/>`}
- else{fx=`<rect x="${x+30}" y="${y+72}" width="120" height="8" rx="3" fill="#9a6b45"/><rect x="${x+36}" y="${y+80}" width="6" height="16" fill="#7d5638"/><rect x="${x+138}" y="${y+80}" width="6" height="16" fill="#7d5638"/><rect x="${x+70}" y="${y+50}" width="34" height="22" rx="3" fill="#2f3e52"/><rect x="${x+73}" y="${y+53}" width="28" height="15" fill="#8fd0f2"/><rect x="${x+168}" y="${y+36}" width="36" height="58" fill="#b88a5c"/><rect x="${x+172}" y="${y+42}" width="28" height="6" fill="#e9c46a"/><rect x="${x+172}" y="${y+56}" width="28" height="6" fill="#7fa8c9"/><rect x="${x+172}" y="${y+70}" width="28" height="6" fill="#d98c7a"/>`+(r.id==='ceo'?'':doodle(x+125,y+46,r.f*3+r.c)+(r.f>2?'':doodle(x+42,y+46,r.f+r.c*5+1)))}
+ else{fx=`<rect x="${x+30}" y="${y+72}" width="120" height="8" rx="3" fill="#9a6b45"/><rect x="${x+36}" y="${y+80}" width="6" height="16" fill="#7d5638"/><rect x="${x+138}" y="${y+80}" width="6" height="16" fill="#7d5638"/><rect x="${x+70}" y="${y+50}" width="34" height="22" rx="3" fill="#2f3e52"/><rect x="${x+73}" y="${y+53}" width="28" height="15" fill="#8fd0f2"/><rect x="${x+168}" y="${y+36}" width="36" height="58" fill="#b88a5c"/><rect x="${x+172}" y="${y+42}" width="28" height="6" fill="#e9c46a"/><rect x="${x+172}" y="${y+56}" width="28" height="6" fill="#7fa8c9"/><rect x="${x+172}" y="${y+70}" width="28" height="6" fill="#d98c7a"/>`+(r.id==='ceo'?'':doodle(x+125,y+44,r.f*3+r.c)+(r.f>2?'':doodle(x+40,y+44,r.f+r.c*5+1)))}
  return `<g class="room${sel===r.id?' on':''}" data-r="${r.id}" tabindex="0" role="button" aria-label="${r.n}, 남은 일 ${n}건" opacity="${dim?.35:1}">
  <rect class="wall" x="${x}" y="${y}" width="${w}" height="${h}" fill="${wall}"/>
  <rect x="${x}" y="${y+h-16}" width="${w}" height="16" fill="${fl}"/>${fx}
@@ -148,7 +157,7 @@ function roomSvg(r){
  <g transform="translate(${x+w/2},${y+18})"><rect x="-58" y="-12" width="116" height="24" rx="12" fill="${r.p?'#7a3f55':'#3a2a22'}"/><text x="${n?-8:0}" y="5" text-anchor="middle" font-size="14" font-family="Noto Sans KR" font-weight="700" fill="#fff">${r.n}</text>${n?`<circle cx="44" cy="0" r="9" fill="#f08c6c"/><text x="44" y="4.5" text-anchor="middle" font-size="12" font-weight="700" fill="#2a1610">${n}</text>`:''}</g></g>`}
 function draw(){
  const B=X0+3*W;
- let s=`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc2ee"/><stop offset="1" stop-color="#d6eefa"/></linearGradient><linearGradient id="riv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5aa7d6"/><stop offset="1" stop-color="#2f7fb5"/></linearGradient></defs>
+ let s=`<defs><filter id="hand" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="1.8"/></filter><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc2ee"/><stop offset="1" stop-color="#d6eefa"/></linearGradient><linearGradient id="riv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5aa7d6"/><stop offset="1" stop-color="#2f7fb5"/></linearGradient></defs>
  <rect width="900" height="780" fill="url(#sky)"/>
  <g fill="#fff" opacity=".9"><ellipse cx="120" cy="70" rx="60" ry="18"/><ellipse cx="160" cy="58" rx="38" ry="20"/><ellipse cx="760" cy="90" rx="70" ry="18"/><ellipse cx="720" cy="78" rx="34" ry="18"/></g>
  <path d="M0 640Q90 560 190 610T420 600T640 590T900 620V700H0z" fill="#9cc6a0" opacity=".7"/>
@@ -213,7 +222,7 @@ $('#meBtn').onclick=()=>$('#meFile').click();
 $('#meFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=240;const g=c.getContext('2d');const m=Math.min(im.width,im.height);g.fillStyle='#fff';g.fillRect(0,0,240,240);g.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,240,240);setMe(c.toDataURL('image/jpeg',.85));URL.revokeObjectURL(im.src)};im.src=URL.createObjectURL(f);e.target.value=''};
 async function setMe(d){meImg=d;render();if(db){try{await db.doc('meta/me').set({img:d})}catch(e){$('#save').textContent='캐릭터 저장 실패'}}else local()}
 $('#clear').addEventListener('click',()=>Object.values(tasks).filter(t=>t.done).forEach(t=>del(t.id)));
-const setZ=z=>{zoom=Math.min(2.5,Math.max(1,z));$('#bld').style.transform=`scale(${zoom})`;$('#bld').style.marginBottom=($('#bld').clientHeight*(zoom-1))+'px';$('#bld').style.marginRight=($('#bld').clientWidth*(zoom-1))+'px';$('#zv').textContent=Math.round(zoom*100)+'%'};
+const setZ=z=>{const v=$('#view'),cx=(v.scrollLeft+v.clientWidth/2)/v.scrollWidth,cy=(v.scrollTop+v.clientHeight/2)/v.scrollHeight;zoom=Math.min(2.5,Math.max(1,z));$('#bld').style.width=zoom*100+'%';v.scrollLeft=cx*v.scrollWidth-v.clientWidth/2;v.scrollTop=cy*v.scrollHeight-v.clientHeight/2;$('#zv').textContent=Math.round(zoom*100)+'%'};
 $('#zin').onclick=()=>setZ(zoom+.25);$('#zout').onclick=()=>setZ(zoom-.25);$('#zr').onclick=()=>setZ(1);
 
 try{const s=JSON.parse(localStorage.getItem(LS)||'{}');tasks=s.tasks||{};goal=s.goal||'';meImg=s.meImg||''}catch(e){}
