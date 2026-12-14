@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>린세무사 사무실</title>
-<meta name="claude:search" content="A cozy illustrated office building where each room is a team or a part of personal life. Tap a room to see and manage its to-do list, check items off, and track the main goal shown in a banner. It looks like a cutaway dollhouse building beside a river, like a gamified task manager or virtual office dashboard.">
+<meta name="claude:search" content="A cozy illustrated office building with hand-drawn doodle stick-figure workers and an uploadable personal character where each room is a team or a part of personal life. Tap a room to see and manage its to-do list, check items off, and track the main goal shown in a banner. It looks like a cutaway dollhouse building beside a river, like a gamified task manager or virtual office dashboard.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -25,6 +25,7 @@ h1{font:400 clamp(34px,7vw,50px)/1.05 Jua,sans-serif;margin:4px 0 6px}
 .goal small{font-weight:700;font-size:14px;opacity:.85;flex:none}
 .goal span{font:400 clamp(20px,4.5vw,30px)/1.2 Jua,sans-serif}
 .goal input{flex:1;background:#0003;border:0;border-radius:10px;padding:8px 10px;font-size:18px}
+.mebar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:-4px 0 14px;color:var(--mute);font-size:14px}.mebar button{border:0;border-radius:999px;background:var(--card);color:var(--me);font-weight:700;padding:0 16px;min-height:44px}
 .stage{position:relative;border-radius:20px;overflow:hidden;background:#9fd3f0}
 .view{overflow:auto;max-height:68vh;touch-action:pan-x pan-y}
 .view svg{display:block;width:100%;height:auto;transform-origin:0 0}
@@ -83,6 +84,7 @@ li .x:hover{background:var(--card2)}
  <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#0002"/><circle cx="20" cy="20" r="12" fill="none" stroke="#fff" stroke-width="3"/><circle cx="20" cy="20" r="5" fill="#fff"/></svg>
  <small>가장 큰 목표</small><span id="goalTxt">눌러서 목표를 정해보세요</span>
 </button>
+<div class="mebar"><button type="button" id="meBtn">내 캐릭터 넣기</button><input type="file" id="meFile" accept="image/*" hidden><span>대표실과 개인층에 내 캐릭터가 들어가요</span></div>
 <div class="stage">
  <div class="view" id="view"><svg id="bld" viewBox="0 0 900 780" role="img" aria-label="린세무사 빌딩 단면도"></svg></div>
  <div class="zoom"><button type="button" id="zin" aria-label="확대">+</button><output id="zv">100%</output><button type="button" id="zout" aria-label="축소">−</button><button type="button" id="zr" aria-label="원래 크기">↺</button></div>
@@ -117,20 +119,25 @@ const R=[
 ];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let tasks={},goal='',sel=null,filt='all',db=null,zoom=1;
+let meImg='',tasks={},goal='',sel=null,filt='all',db=null,zoom=1;
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const open=r=>Object.values(tasks).filter(t=>t.room===r&&!t.done).length;
 const show=r=>filt==='all'||(filt==='me')===!!r.p;
 
 const X0=120,W=220,FH=118,TOP=110;
 const fy=f=>TOP+(5-f)*FH;
-function person(x,y,col,sit){return `<g><ellipse cx="${x}" cy="${y+40}" rx="13" ry="3" fill="#0002"/><rect x="${x-10}" y="${y+8}" width="20" height="${sit?22:30}" rx="8" fill="${col}"/><circle cx="${x}" cy="${y}" r="9" fill="#f3d1b5"/><path d="M${x-9} ${y-1}a9 9 0 0 1 18 0q-9-6-18 0z" fill="#3a2a22"/></g>`}
+const INK='#3b2f2a';
+function doodle(x,y,v){const k=v%4;const arms=[`M${x-4} ${y+22}l-12 10M${x+4} ${y+22}l12 10`,`M${x-4} ${y+22}l-10 -14M${x+4} ${y+22}l12 10`,`M${x-4} ${y+22}q-14 2-6-12M${x+4} ${y+22}l12 12`,`M${x-4} ${y+22}l-13 8M${x+4} ${y+22}q12-4 6-16`][k];
+ const face=[`<circle cx="${x-5}" cy="${y+1}" r="1.8" fill="${INK}"/><circle cx="${x+5}" cy="${y+1}" r="1.8" fill="${INK}"/><path d="M${x-3} ${y+6}q3 3 6 0" stroke="${INK}" stroke-width="1.6" fill="none"/>`,`<path d="M${x-8} ${y+1}q3-3 6 0M${x+2} ${y+1}q3-3 6 0" stroke="${INK}" stroke-width="1.8" fill="none"/><path d="M${x-2} ${y+6}q2 2 4 0" stroke="${INK}" stroke-width="1.6" fill="none"/>`,`<circle cx="${x-5}" cy="${y+1}" r="1.8" fill="${INK}"/><circle cx="${x+5}" cy="${y+1}" r="1.8" fill="${INK}"/><circle cx="${x}" cy="${y+7}" r="2" fill="none" stroke="${INK}" stroke-width="1.5"/>`,`<path d="M${x-8} ${y}l5 2-5 2M${x+8} ${y}l-5 2 5 2" stroke="${INK}" stroke-width="1.6" fill="none"/><path d="M${x-3} ${y+6}q3 3 6 0" stroke="${INK}" stroke-width="1.6" fill="none"/>`][(v>>1)%4];
+ return `<g stroke-linecap="round" stroke-linejoin="round"><path d="M${x} ${y+14}q-3 14 0 30M${x} ${y+44}l-8 14M${x} ${y+44}l8 14" stroke="${INK}" stroke-width="3" fill="none"/><path d="${arms}" stroke="${INK}" stroke-width="3" fill="none"/><circle cx="${x}" cy="${y}" r="14" fill="#fff" stroke="${INK}" stroke-width="3"/><circle cx="${x-9}" cy="${y+5}" r="3" fill="#f7a7b4" opacity=".7"/><circle cx="${x+9}" cy="${y+5}" r="3" fill="#f7a7b4" opacity=".7"/>${face}</g>`}
+function me(x,y){if(meImg)return `<g><clipPath id="mc${x}${y}"><circle cx="${x}" cy="${y+6}" r="24"/></clipPath><circle cx="${x}" cy="${y+6}" r="26" fill="#fff" stroke="#f08c6c" stroke-width="3"/><image href="${meImg}" x="${x-24}" y="${y-18}" width="48" height="48" preserveAspectRatio="xMidYMid slice" clip-path="url(#mc${x}${y})"/></g>`;
+ return `<path d="M${x+10} ${y-8}q16 2 12 20" stroke="${INK}" stroke-width="3" fill="none"/>`+doodle(x,y,2)+`<path d="M${x-13} ${y-4}q4-12 14-10q-2 6 12 4" stroke="${INK}" stroke-width="2.5" fill="none"/><circle cx="${x+12}" cy="${y-14}" r="5" fill="#fff" stroke="${INK}" stroke-width="3"/><path d="M${x+16} ${y-20}l4-4 2 5z" fill="#f08c6c"/>`}
 function roomSvg(r){
  const x=X0+r.c*W,y=fy(r.f),w=W,h=FH,n=open(r.id),dim=!show(r);
- const wall=r.p?'#f7e2d6':'#eef0e6',fl=r.p?'#d9b79a':'#cdb08c';
+ const wall=r.p?'#fbeae3':'#fbf8f1',fl=r.p?'#d9b79a':'#cdb08c';
  let fx='';
- if(r.p){fx=`<rect x="${x+20}" y="${y+60}" width="70" height="26" rx="10" fill="#e79a86"/><rect x="${x+16}" y="${y+52}" width="78" height="14" rx="7" fill="#f2b3a1"/><circle cx="${x+175}" cy="${y+64}" r="16" fill="#7bb36a"/><rect x="${x+170}" y="${y+76}" width="10" height="20" fill="#9a6b45"/>`+person(x+120,y+52,'#c58fb0',1)}
- else{fx=`<rect x="${x+30}" y="${y+72}" width="120" height="8" rx="3" fill="#9a6b45"/><rect x="${x+36}" y="${y+80}" width="6" height="16" fill="#7d5638"/><rect x="${x+138}" y="${y+80}" width="6" height="16" fill="#7d5638"/><rect x="${x+70}" y="${y+50}" width="34" height="22" rx="3" fill="#2f3e52"/><rect x="${x+73}" y="${y+53}" width="28" height="15" fill="#8fd0f2"/><rect x="${x+168}" y="${y+36}" width="36" height="58" fill="#b88a5c"/><rect x="${x+172}" y="${y+42}" width="28" height="6" fill="#e9c46a"/><rect x="${x+172}" y="${y+56}" width="28" height="6" fill="#7fa8c9"/><rect x="${x+172}" y="${y+70}" width="28" height="6" fill="#d98c7a"/>`+person(x+125,y+48,['#5b7fa6','#4f8a6d','#b36b55'][(r.f+r.c)%3],1)+(r.f>2?'':person(x+40,y+50,'#6c6aa6',1))}
+ if(r.p){fx=`<rect x="${x+20}" y="${y+60}" width="70" height="26" rx="10" fill="#e79a86"/><rect x="${x+16}" y="${y+52}" width="78" height="14" rx="7" fill="#f2b3a1"/><circle cx="${x+175}" cy="${y+64}" r="16" fill="#7bb36a"/><rect x="${x+170}" y="${y+76}" width="10" height="20" fill="#9a6b45"/>`+me(x+128,y+46)}
+ else{fx=`<rect x="${x+30}" y="${y+72}" width="120" height="8" rx="3" fill="#9a6b45"/><rect x="${x+36}" y="${y+80}" width="6" height="16" fill="#7d5638"/><rect x="${x+138}" y="${y+80}" width="6" height="16" fill="#7d5638"/><rect x="${x+70}" y="${y+50}" width="34" height="22" rx="3" fill="#2f3e52"/><rect x="${x+73}" y="${y+53}" width="28" height="15" fill="#8fd0f2"/><rect x="${x+168}" y="${y+36}" width="36" height="58" fill="#b88a5c"/><rect x="${x+172}" y="${y+42}" width="28" height="6" fill="#e9c46a"/><rect x="${x+172}" y="${y+56}" width="28" height="6" fill="#7fa8c9"/><rect x="${x+172}" y="${y+70}" width="28" height="6" fill="#d98c7a"/>`+(r.id==='ceo'?me(x+125,y+46):doodle(x+125,y+46,r.f*3+r.c)+(r.f>2?'':doodle(x+42,y+48,r.f+r.c*5+1)))}
  return `<g class="room${sel===r.id?' on':''}" data-r="${r.id}" tabindex="0" role="button" aria-label="${r.n}, 남은 일 ${n}건" opacity="${dim?.35:1}">
  <rect class="wall" x="${x}" y="${y}" width="${w}" height="${h}" fill="${wall}"/>
  <rect x="${x}" y="${y+h-16}" width="${w}" height="16" fill="${fl}"/>${fx}
@@ -185,7 +192,7 @@ function render(){
 function pick(id){sel=sel===id?null:id;render();if(sel)$('#panel').scrollIntoView({behavior:'smooth',block:'nearest'})}
 
 const LS='lyn-office-v1';
-function local(){try{localStorage.setItem(LS,JSON.stringify({tasks,goal}))}catch(e){}}
+function local(){try{localStorage.setItem(LS,JSON.stringify({tasks,goal,meImg}))}catch(e){}}
 async function put(t){tasks[t.id]=t;render();if(db){try{await db.doc('tasks/'+t.id).set(t)}catch(e){$('#save').textContent='저장 실패 · 다시 시도해주세요'}}else local()}
 async function del(id){delete tasks[id];render();if(db){try{await db.doc('tasks/'+id).delete()}catch(e){}}else local()}
 async function setGoal(g){goal=g;render();if(db){try{await db.doc('meta/main').set({goal:g})}catch(e){}}else local()}
@@ -199,11 +206,14 @@ document.addEventListener('keydown',e=>{const rm=e.target.closest&&e.target.clos
 document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.k;if(k&&tasks[k])put({...tasks[k],done:e.target.checked})});
 document.addEventListener('submit',e=>{e.preventDefault();const v=$('#txt').value.trim();if(!v||!sel)return;const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);put({id,room:sel,text:v,due:$('#due').value||'',done:false,ts:Date.now()});$('#txt').value='';$('#txt').focus()});
 $('#goal').addEventListener('click',()=>{if($('#goal input'))return;const s=$('#goalTxt');const i=document.createElement('input');i.id='goalIn';i.value=goal;i.maxLength=60;i.placeholder='예: 월 상담 30건';s.replaceWith(i);i.focus();const done=()=>{const sp=document.createElement('span');sp.id='goalTxt';i.replaceWith(sp);setGoal(i.value.trim())};i.addEventListener('blur',done,{once:true});i.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();i.blur()}})});
+$('#meBtn').onclick=()=>$('#meFile').click();
+$('#meFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=240;const g=c.getContext('2d');const m=Math.min(im.width,im.height);g.fillStyle='#fff';g.fillRect(0,0,240,240);g.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,240,240);setMe(c.toDataURL('image/jpeg',.85));URL.revokeObjectURL(im.src)};im.src=URL.createObjectURL(f);e.target.value=''};
+async function setMe(d){meImg=d;render();if(db){try{await db.doc('meta/me').set({img:d})}catch(e){$('#save').textContent='캐릭터 저장 실패'}}else local()}
 $('#clear').addEventListener('click',()=>Object.values(tasks).filter(t=>t.done).forEach(t=>del(t.id)));
 const setZ=z=>{zoom=Math.min(2.5,Math.max(1,z));$('#bld').style.transform=`scale(${zoom})`;$('#bld').style.marginBottom=($('#bld').clientHeight*(zoom-1))+'px';$('#bld').style.marginRight=($('#bld').clientWidth*(zoom-1))+'px';$('#zv').textContent=Math.round(zoom*100)+'%'};
 $('#zin').onclick=()=>setZ(zoom+.25);$('#zout').onclick=()=>setZ(zoom-.25);$('#zr').onclick=()=>setZ(1);
 
-try{const s=JSON.parse(localStorage.getItem(LS)||'{}');tasks=s.tasks||{};goal=s.goal||''}catch(e){}
+try{const s=JSON.parse(localStorage.getItem(LS)||'{}');tasks=s.tasks||{};goal=s.goal||'';meImg=s.meImg||''}catch(e){}
 render();
 $('#save').textContent='이 기기에 저장 중';
 (async()=>{
@@ -211,6 +221,7 @@ $('#save').textContent='이 기기에 저장 중';
  const d=await window.claude.use('db');if(!d)return;
  db=d;$('#save').textContent='계정에 자동 저장 · 폰과 PC에서 같이 보여요';
  db.collection('tasks').onSnapshot(q=>{const o={};q.docs.forEach(s=>{const v=s.data();if(v&&v.id)o[v.id]=v});tasks=o;render()},()=>{$('#save').textContent='불러오기 실패 · 새로고침 해주세요'});
+ db.doc('meta/me').onSnapshot(s=>{const v=s.exists&&(s.data()||{}).img;if(typeof v==='string'&&v.startsWith('data:image/')){meImg=v;render()}},()=>{});
  db.doc('meta/main').onSnapshot(s=>{if(s.exists){goal=(s.data()||{}).goal||'';render()}},()=>{});
 })();
 }
