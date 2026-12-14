@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>린세무사 사무실</title>
-<meta name="claude:search" content="A cozy illustrated office building with hand-drawn pastel doodle workers and an uploadable personal character where each room is a team or a part of personal life. Tap a room to see and manage its to-do list, check items off, and track the main goal shown in a banner. It looks like a cutaway dollhouse building beside a river, like a gamified task manager or virtual office dashboard.">
+<meta name="claude:search" content="A cozy illustrated office building with hand-drawn pastel illustrated workers and an uploadable personal character where each room is a team or a part of personal life. Tap a room to see and manage its to-do list, check items off, and track the main goal shown in a banner. It looks like a cutaway dollhouse building beside a river, like a gamified task manager or virtual office dashboard.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -143,13 +143,15 @@ function doodle(x,y,v){
  <ellipse cx="${x-10}" cy="${y+7}" rx="3.2" ry="2" fill="#f6b8bf" opacity=".55"/><ellipse cx="${x+10}" cy="${y+7}" rx="3.2" ry="2" fill="#f6b8bf" opacity=".55"/></g>`}
 function me(cx,bot,h,k){if(meImg){const y=bot-h/2;return `<g><clipPath id="mc${cx}${bot}"><circle cx="${cx}" cy="${y}" r="${h/2-2}"/></clipPath><circle cx="${cx}" cy="${y}" r="${h/2}" fill="#fff" stroke="#f08c6c" stroke-width="3"/><image href="${meImg}" x="${cx-h/2}" y="${y-h/2}" width="${h}" height="${h}" preserveAspectRatio="xMidYMid slice" clip-path="url(#mc${cx}${bot})"/></g>`}
  const r=k==='me1'?208/220:264/220;return `<image href="${k}.png" x="${cx-h*r/2}" y="${bot-h}" width="${h*r}" height="${h}"/>`}
+const WK={consult:['w_coffee',130],research:['w_lens',131],transfer:['w_books',126],filing:['w_clip',95],client:['w_phone',115],blog:['w_laptop',149],threads:['w_film',123,1],video:['w_film',123],finance:['w_calc',127]};
+function worker(r,x,y){const w=WK[r.id];if(!w)return '';const h=72,wd=h*w[1]/240,cx=x+128;return w[2]?`<image href="${w[0]}.png" x="${-cx-wd/2}" y="${y+100-h}" width="${wd}" height="${h}" transform="scale(-1,1)"/>`:`<image href="${w[0]}.png" x="${cx-wd/2}" y="${y+100-h}" width="${wd}" height="${h}"/>`}
 function roomSvg(r){
  const x=X0+r.c*W,y=fy(r.f),w=W,h=FH,n=open(r.id),dim=!show(r);
  const wall=r.p?'#fbeae3':'#fbf8f1',fl=r.p?'#d9b79a':'#cdb08c';
  let fx='';
  if(r.p){fx=`<rect x="${x+20}" y="${y+60}" width="70" height="26" rx="10" fill="#e79a86"/><rect x="${x+16}" y="${y+52}" width="78" height="14" rx="7" fill="#f2b3a1"/><circle cx="${x+175}" cy="${y+64}" r="16" fill="#7bb36a"/><rect x="${x+170}" y="${y+76}" width="10" height="20" fill="#9a6b45"/>`+me(x+125,y+102,72,'me2')}
  else if(r.id==='ceo'){fx=`<rect x="${x+168}" y="${y+36}" width="36" height="58" fill="#b88a5c"/><rect x="${x+172}" y="${y+42}" width="28" height="6" fill="#e9c46a"/><rect x="${x+172}" y="${y+56}" width="28" height="6" fill="#7fa8c9"/><circle cx="${x+26}" cy="${y+62}" r="14" fill="#7bb36a"/><rect x="${x+21}" y="${y+72}" width="10" height="22" fill="#9a6b45"/>`+me(x+105,y+96,66,'me1')+`<rect x="${x+50}" y="${y+84}" width="110" height="18" rx="3" fill="#9a6b45"/><rect x="${x+50}" y="${y+84}" width="110" height="4" fill="#b88a5c"/>`}
- else{fx=`<rect x="${x+30}" y="${y+72}" width="120" height="8" rx="3" fill="#9a6b45"/><rect x="${x+36}" y="${y+80}" width="6" height="16" fill="#7d5638"/><rect x="${x+138}" y="${y+80}" width="6" height="16" fill="#7d5638"/><rect x="${x+70}" y="${y+50}" width="34" height="22" rx="3" fill="#2f3e52"/><rect x="${x+73}" y="${y+53}" width="28" height="15" fill="#8fd0f2"/><rect x="${x+168}" y="${y+36}" width="36" height="58" fill="#b88a5c"/><rect x="${x+172}" y="${y+42}" width="28" height="6" fill="#e9c46a"/><rect x="${x+172}" y="${y+56}" width="28" height="6" fill="#7fa8c9"/><rect x="${x+172}" y="${y+70}" width="28" height="6" fill="#d98c7a"/>`+(r.id==='ceo'?'':doodle(x+125,y+44,r.f*3+r.c)+(r.f>2?'':doodle(x+40,y+44,r.f+r.c*5+1)))}
+ else{fx=`<rect x="${x+30}" y="${y+72}" width="120" height="8" rx="3" fill="#9a6b45"/><rect x="${x+36}" y="${y+80}" width="6" height="16" fill="#7d5638"/><rect x="${x+138}" y="${y+80}" width="6" height="16" fill="#7d5638"/><rect x="${x+70}" y="${y+50}" width="34" height="22" rx="3" fill="#2f3e52"/><rect x="${x+73}" y="${y+53}" width="28" height="15" fill="#8fd0f2"/><rect x="${x+168}" y="${y+36}" width="36" height="58" fill="#b88a5c"/><rect x="${x+172}" y="${y+42}" width="28" height="6" fill="#e9c46a"/><rect x="${x+172}" y="${y+56}" width="28" height="6" fill="#7fa8c9"/><rect x="${x+172}" y="${y+70}" width="28" height="6" fill="#d98c7a"/>`+worker(r,x,y)}
  return `<g class="room${sel===r.id?' on':''}" data-r="${r.id}" tabindex="0" role="button" aria-label="${r.n}, 남은 일 ${n}건" opacity="${dim?.35:1}">
  <rect class="wall" x="${x}" y="${y}" width="${w}" height="${h}" fill="${wall}"/>
  <rect x="${x}" y="${y+h-16}" width="${w}" height="16" fill="${fl}"/>${fx}
