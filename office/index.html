@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>린세무사 사무실</title>
-<meta name="claude:search" content="A cozy animated illustrated office building with hand-drawn pastel illustrated workers and an uploadable personal character where each room is a team or a part of personal life. Tap a room to see and manage its to-do list, check items off, and track the main goal shown in a banner. It looks like a cutaway dollhouse building beside a river, like a gamified task manager or virtual office dashboard.">
+<meta name="claude:search" content="A cozy animated illustrated office building with hand-drawn pastel illustrated workers and an uploadable personal character where each room is a team or a part of personal life. Tap a room to see and manage its to-do list and read daily content drafts, check items off, and track the main goal shown in a banner. It looks like a cutaway dollhouse building beside a river, like a gamified task manager or virtual office dashboard.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -54,7 +54,7 @@ form input[type=text]{flex:1 1 220px;background:var(--bg);border:1px solid #5a46
 form input[type=date]{background:var(--bg);border:1px solid #5a463a;border-radius:12px;padding:8px 10px;font-size:16px;min-height:44px}
 form button{border:0;border-radius:12px;background:var(--acc);color:#2a1610;font-weight:700;padding:0 18px;min-height:44px}
 ul{list-style:none;margin:0;padding:0}
-li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #4a382d}
+li{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #4a382d}
 li:first-child{border-top:0}
 li label{flex:1;display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
 li input{width:22px;height:22px;accent-color:var(--acc);flex:none}
@@ -63,6 +63,7 @@ li.done .t{text-decoration:line-through;color:var(--mute)}
 .due{font-size:13px;color:var(--mute);white-space:nowrap}
 .due.late{color:var(--acc);font-weight:700}
 li .x{border:0;background:none;color:var(--mute);width:44px;height:44px;border-radius:10px;font-size:20px;flex:none}
+details.dr{flex-basis:100%;margin:0 0 6px 32px;background:var(--bg);border-radius:12px;padding:10px 12px}details.dr summary{cursor:pointer;color:var(--acc);font-weight:700;min-height:32px}.dt{white-space:pre-wrap;font-size:15px;margin:8px 0}.cp{border:0;border-radius:10px;background:var(--card2);color:var(--ink);min-height:44px;padding:0 16px;font-weight:700}
 li .x:hover{background:var(--card2)}
 .empty{color:var(--mute);padding:18px;text-align:center;border:1px dashed #5a463a;border-radius:14px}
 .foot{margin-top:14px;font-size:13px;color:var(--mute);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
@@ -211,7 +212,7 @@ function chips(){
  $('#chips').innerHTML=R.filter(show).map(r=>`<button type="button" data-r="${r.id}" class="${r.p?'p':''}${sel===r.id?' on':''}">${r.n}<em>${open(r.id)}</em></button>`).join('');
 }
 function fmtDue(d){if(!d)return '';const [y,m,dd]=d.split('-');return `<span class="due${d<today()?' late':''}">${+m}/${+dd}${d<today()?' 지남':d===today()?' 오늘':''}</span>`}
-function item(t,showRoom){const r=R.find(x=>x.id===t.room);return `<li class="${t.done?'done':''}"><label><input type="checkbox" data-k="${esc(t.id)}" ${t.done?'checked':''}><span class="t">${esc(t.text)}${showRoom&&r?`<span class="room-n">· ${r.n}</span>`:''}</span></label>${fmtDue(t.due)}<button type="button" class="x" data-del="${esc(t.id)}" aria-label="삭제">×</button></li>`}
+function item(t,showRoom){const r=R.find(x=>x.id===t.room);return `<li class="${t.done?'done':''}"><label><input type="checkbox" data-k="${esc(t.id)}" ${t.done?'checked':''}><span class="t">${esc(t.text)}${showRoom&&r?`<span class="room-n">· ${r.n}</span>`:''}</span></label>${fmtDue(t.due)}<button type="button" class="x" data-del="${esc(t.id)}" aria-label="삭제">×</button>${typeof t.draft==='string'&&t.draft?`<details class="dr"><summary>초안 보기</summary><div class="dt">${esc(t.draft)}</div><button type="button" class="cp" data-cp="${esc(t.id)}">복사</button></details>`:''}</li>`}
 const sortT=a=>a.sort((x,y)=>(x.done-y.done)||((x.due||'9')<(y.due||'9')?-1:(x.due||'9')>(y.due||'9')?1:0)||(x.ts-y.ts));
 function panel(){
  const r=R.find(x=>x.id===sel);
@@ -230,7 +231,7 @@ function render(){
  if(!$('#goal input'))$('#goalTxt').textContent=goal||'눌러서 목표를 정해보세요';
  draw();chips();
  const f=document.activeElement&&document.activeElement.id==='txt'?$('#txt').value:null;
- panel();if(f!==null&&$('#txt')){$('#txt').value=f;$('#txt').focus()}
+ const op=[...document.querySelectorAll('details.dr[open] [data-cp]')].map(b=>b.dataset.cp);panel();op.forEach(k=>{const b=document.querySelector(`[data-cp="${CSS.escape(k)}"]`);if(b)b.closest('details').open=true});if(f!==null&&$('#txt')){$('#txt').value=f;$('#txt').focus()}
 }
 function pick(id){sel=sel===id?null:id;render();if(sel)$('#panel').scrollIntoView({behavior:'smooth',block:'nearest'})}
 
@@ -242,6 +243,7 @@ async function setGoal(g){goal=g;render();if(db){try{await db.doc('meta/main').s
 
 document.addEventListener('click',e=>{
  const rm=e.target.closest('[data-r]');if(rm){pick(rm.dataset.r);return}
+ const cp=e.target.closest('[data-cp]');if(cp){const t=tasks[cp.dataset.cp];if(t&&navigator.clipboard)navigator.clipboard.writeText(t.draft).then(()=>{cp.textContent='복사됨'},()=>{cp.textContent='복사 실패 · 길게 눌러 복사'});return}
  const dl=e.target.closest('[data-del]');if(dl){del(dl.dataset.del);return}
  const fb=e.target.closest('[data-f]');if(fb){filt=fb.dataset.f;document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',b===fb));const r=R.find(x=>x.id===sel);if(r&&!show(r))sel=null;render()}
 });
