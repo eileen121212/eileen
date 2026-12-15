@@ -174,7 +174,8 @@ dialog .px{margin:8px}
 .err{color:light-dark(#a3402a,#f2a28c)}
 #drvLine{font-size:13px;margin-top:8px;min-height:1em}#drvLine a{font-weight:700}
 .tp h3{font-family:Pretendard;font-size:16px;line-height:1.45;margin:6px 0}.tp p{margin:4px 0;font-size:13px}.tp .row{margin-top:6px}.tp.used{opacity:.6}
-.season{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.season{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;align-items:center}
+ol.series{margin:10px 0;padding-left:22px}ol.series li{padding:8px 0;border-bottom:2px dashed var(--line,#d8cdb8)}ol.series li.used{opacity:.6}
 .busy i{width:10px;height:10px;background:var(--gold);animation:blink .6s steps(2) infinite}
 .busy i:nth-child(2){animation-delay:.2s}.busy i:nth-child(3){animation-delay:.4s}
 @keyframes blink{50%{opacity:.2}}
@@ -351,7 +352,9 @@ function pickJSON(text){const s=text.indexOf('{'),e=text.lastIndexOf('}');if(s<0
 const lines=s=>(s||'').split('\n').map(x=>x.replace(/^\s*(?:[-*•]|\d+[.)])\s*/,'').trim()).filter(Boolean);
 
 /* ============ 프롬프트 ============ */
-function brief(p){return `[주제] ${p.topic||'(없음)'}
+function brief(p){return `[분야] ${p.cat?CAT[p.cat].n+' — '+CAT[p.cat].d:'(정하지 않음)'}
+[독자·업종] ${reader(p)}${p.seriesName?`\n[연재] ${p.seriesName} ${p.seriesNo}편`:''}${p.cat==='law'?'\n[주의] 세금과 맞닿은 부분을 중심으로 쓰고, 법률 판단은 변호사·노무사 등 해당 전문가 확인이 필요하다는 문장을 마무리에 한 줄 넣는다.':''}
+[주제] ${p.topic||'(없음)'}
 [메인 키워드] ${p.keywords.main||'(없음)'} / [보조 키워드] ${p.keywords.sub.join(', ')||'(없음)'}
 [핵심 쟁점]\n${p.issues||'(정하지 않음)'}
 [상담에서 들은 질문·사례·숫자 메모]\n${p.memo||'(없음)'}
@@ -363,13 +366,13 @@ const ACCURACY=`[정확성 원칙 — 가장 중요]
 - 확정된 내용과 개정안(국회 심의 중, 발표안, 확정 전)을 한 문장에 섞지 않고, 상태를 문장에 쓴다.
 - 다른 블로그 문장을 가져오지 않는다.`;
 const P={
- plan:p=>`너는 '${SET.name}'(${SET.fullName})의 세금 콘텐츠 기획을 돕는다. 독자는 세금을 잘 모르는 일반 납세자와 부모들이다.
+ plan:p=>`너는 '${SET.name}'(${SET.fullName})의 세금 콘텐츠 기획을 돕는다. 독자는 ${reader(p)}이다.
 아래 메모로 블로그·스레드·인스타에 쓸 기획안을 만든다.
 ${brief(p)}
 ${ACCURACY}
 [출력] 아래 형식의 JSON 하나만 출력한다. 설명 문장 없이.
 {"issues":["다룰 핵심 쟁점 2~4개, 각 한 줄"],"titles":["네이버 검색 키워드를 넣은 블로그 제목 후보 3개"],"main":"메인 검색 키워드 1개","subs":["보조 키워드 4~6개"],"questions":["실제 상담에서 나올 법한 질문 3개, 큰따옴표 없이"],"cautions":["확인이 필요한 수치·조문·개정 상태 목록"]}`,
- blog:(p)=>`너는 '${SET.name}'의 네이버 블로그(${SET.blogId}) 세금 글을 쓴다. 목표는 "상담실에서 설명해 주듯 차근차근 정리해 주는 글"이다. 독자는 세금을 잘 모르는 일반 납세자다.
+ blog:(p)=>`너는 '${SET.name}'의 네이버 블로그(${SET.blogId}) 세금 글을 쓴다. 목표는 "상담실에서 설명해 주듯 차근차근 정리해 주는 글"이다. 독자는 ${reader(p)}이다.
 ${brief(p)}
 [제목] ${p.blog.title||'(제목 후보를 새로 만든다)'}
 [목표 분량] 본문 공백 제외 약 ${p.blog.target}자 (1,800~2,800자 범위)
@@ -399,7 +402,7 @@ ${ACCURACY}
 ===본문===
 (위 구성대로 본문 전체)
 ===해시태그===
-(6~8개, 주제 키워드 + 관련 조문 + 해당 시 #부동산세무상담, 맨 끝은 항상 #린세무사)
+(6~8개, 주제 키워드 + 관련 조문${({book:' + #세무기장 + 업종 태그(예: #유튜버세금)',prop:' + 부동산이면 #부동산세무상담',etc:'',law:''})[p.cat]||''}, 맨 끝은 항상 #린세무사)
 ===썸네일===
 (1줄: 상단 주제 태그 2~6자 / 2줄: 질문형 제목, 핵심 단어 하나를 ==이렇게== 감싼다 / 3줄: 부제 한 줄)
 ===체크리스트===
@@ -417,7 +420,8 @@ ${p.blog.body?`[같은 주제 블로그 원고 — 수치와 결론을 이것과
 [말투]
 - 반말 + 혼잣말 섞기(~해, ~야, ~거든, ~잖아, ~할게). 기록·선언 글은 ~함, ~음 체도 섞는다.
 - 한 줄에 한 호흡, 짧게 끊고 줄바꿈 많이. 이모지는 포인트로만 1~3개(✔️ ❓ 📌 🧾 등).
-- "세무사 엄마가", "현직 세무사가"처럼 전문가+엄마 정체성을 자연스럽게. 아이 이야기는 메모에 있는 것만 쓴다.
+- ${p.cat==='book'||p.cat==='law'?'"현직 세무사가", "기장 맡은 사장님들 보면"처럼 상담 현장 정체성을 자연스럽게.':'"세무사 엄마가", "현직 세무사가"처럼 전문가+엄마 정체성을 자연스럽게.'} 아이·가족 이야기는 메모에 있는 것만 쓴다.
+- 독자: ${reader(p)}
 - 과장·광고 문구 금지. 단정은 확정된 것에만.
 - 글 하나는 공백 포함 500자 이내. 길면 이어지는 글 2~3개로 나눈다.
 [글 유형] ${({auto:'주제에 맞는 유형을 골라 쓴다',A:'A 한 번에 정리형: 첫 줄에 무엇을 누구에게 정리해주는지 → 번호 목록 4~6개(한 줄씩, 숫자 위주) → 미확정 사항 한 줄 → "저장해두고 ~" 행동 유도 한 줄',B:'B 댓글 질문 후속형: "댓글에 제일 많은 질문!"으로 시작 → 질문을 제목처럼 한 줄 → ✔️ 확정된 것 / ❓ 아직 미정 으로 나눔 → 사례 숫자 비교 → "세부 지침 나오면 바로 업데이트할게" → 마지막 줄 "YYYY.M.D. 기준 / 일반 정보라 개별 상황은 다를 수 있어"',C:'C 이미지 첨부형: 본문 2줄 이내 + 이모지 1개, 끝에 "헷갈리는 부분 있으면 댓글로 물어봐줘!"',D:'D 기록·시리즈 선언형: [대괄호 제목] 한 줄 → 현장에서 느낀 점 → 그래서 직접 해보겠다는 흐름(~함/~음 체) → 📌 앞으로 올라올 기록들 + 번호 목록'})[type]}
@@ -442,7 +446,7 @@ ${ACCURACY}
 (답글)
 ===자세히===
 (답글)`,
- cards:(p,n)=>`너는 '${SET.name}'(${SET.handle})의 인스타그램 세금 카드뉴스를 기획한다. 독자는 세금을 잘 모르는 부모·직장인이다.
+ cards:(p,n)=>`너는 '${SET.name}'(${SET.handle})의 인스타그램 세금 카드뉴스를 기획한다. 독자는 ${reader(p)}이다.
 ${brief(p)}
 ${p.blog.body?`[같은 주제 블로그 원고 — 수치와 결론을 이것과 맞춘다]\n${p.blog.body.slice(0,6000)}`:''}
 [규칙]
@@ -468,46 +472,62 @@ ${ACCURACY}
 (릴스 캡션 3~5줄 + 해시태그 8~12개, 맨 끝 #린세무사)`
 };
 
-/* ============ 주제 추천 ============ */
-const SEASON={1:['연말정산 간소화 자료 확인','부가세 2기 확정신고','새해 달라진 세법 정리','세뱃돈·용돈 통장과 증여'],
- 2:['연말정산 놓친 공제','설 용돈 아이 통장','면세사업자 사업장현황신고','집 사기 전 자금조달계획서'],
- 3:['법인세 신고','연말정산 환급·추가납부','아이 주식계좌 증여 신고','봄 이사철 1주택 비과세'],
- 4:['부가세 1기 예정','종합소득세 미리 준비','상속세 신고 기한','증여세 신고 기한'],
- 5:['종합소득세 신고','근로·자녀장려금 신청','어린이날 용돈과 증여','가정의 달 부모님 증여'],
- 6:['재산세 과세기준일 6월 1일','성실신고 종합소득세','상반기 양도 계획','주택 수 계산'],
- 7:['부가세 1기 확정신고','재산세 고지','여름방학 아이 경제교육','세법개정안 발표 전 체크'],
- 8:['세법개정안 발표 정리','개정안 vs 현행 비교','하반기 증여 계획','아이 청약통장'],
- 9:['재산세 2기','추석 용돈과 증여','세법개정안 국회 심의','종부세 합산배제 신고'],
- 10:['부가세 2기 예정','연말정산 미리보기','종부세 대비 공동명의','아이 펀드·ISA'],
- 11:['종부세 고지서 확인','종합소득세 중간예납','연말 전 양도 시기 조정','연말정산 미리보기'],
- 12:['종부세 납부','올해 팔까 내년에 팔까 — 양도 시기','연내 증여 마무리','새해 달라지는 세법','연말정산 막판 체크']};
-P.topics=(focus,done,n)=>`너는 '${SET.name}'(${SET.fullName}, ${SET.handle})의 콘텐츠 편집장이다. 네이버 블로그·스레드·인스타에 올릴 세금 이야기 주제를 추천한다.
-계정 콘셉트: ${SET.concept}
+/* ============ 분야 · 주제 추천 ============ */
+const CATS=[['book','기장','사업자 세무기장 — 사업자등록, 부가세, 종합소득세, 원천세, 4대보험, 경비 처리, 장부, 간이·일반과세, 법인 전환'],
+ ['prop','재산제세','상속세·증여세·양도소득세·취득세·종부세·재산세 — 부동산과 가족 자산 이전'],
+ ['etc','기타세무','연말정산, 근로·금융소득, 해외주식·가상자산, 연금, 장려금, 세무조사·가산세·경정청구'],
+ ['law','그외 다른법','세금과 맞닿은 다른 법 — 민법(상속 순위·유류분·부부 재산), 주택임대차보호법, 근로기준법·4대보험, 상법(법인 설립·주주)']];
+const CAT=Object.fromEntries(CATS.map(([k,n,d])=>[k,{n,d}]));
+const catKey=x=>{x=String(x||'');if(CAT[x])return x;if(/기장|사업|부가|원천|장부/.test(x))return 'book';if(/재산|상속|증여|양도|부동산|종부/.test(x))return 'prop';if(/다른\s*법|민법|노동|임대차|상법/.test(x))return 'law';return x?'etc':''};
+const catName=k=>CAT[k]?.n||'';
+const TARGETS=['유튜버·크리에이터','1인 사업자·프리랜서','인플루언서·공동구매','온라인 쇼핑몰','음식점·카페','학원·교습소','병의원','부동산 임대업','법인 대표','N잡 직장인'];
+const SEASON={
+ book:{1:['부가세 2기 확정신고','면세사업자 사업장현황신고 준비','원천세·간이지급명세서','새해 장부 정리'],2:['면세사업자 사업장현황신고','지급명세서 제출','사업용 계좌·카드 등록','직원 연말정산 마무리'],3:['법인세 신고','4대보험 보수총액 신고','개업 1년차 장부 점검','사업자 경비 증빙'],4:['부가세 1기 예정','종합소득세 준비 서류','적격증빙 챙기기','간이과세 기준'],5:['종합소득세 신고','간편장부 vs 복식부기','사업소득 경비 처리','크리에이터 종합소득세'],6:['성실신고확인 대상 신고','상반기 매출 점검','간이과세 → 일반과세 전환'],7:['부가세 1기 확정신고','간이과세자 신고','하반기 절세 점검'],8:['법인세 중간예납','세법개정안과 사업자','사업용 차량 경비'],9:['추석 상여와 원천세','개인사업자 법인 전환 검토','4대보험 점검'],10:['부가세 2기 예정','연말 결산 준비','노란우산공제'],11:['종합소득세 중간예납','연말 경비 처리','노란우산공제'],12:['연말 결산 전 경비 점검','내년 간이·일반과세 전환','직원 연말정산 준비','노란우산공제 연말 납입']},
+ prop:{1:['새해 달라진 부동산 세법','세뱃돈·용돈 통장과 증여'],2:['집 사기 전 자금조달계획서','설 용돈 아이 통장'],3:['봄 이사철 1주택 비과세','아이 주식계좌 증여 신고'],4:['상속세 신고 기한','증여세 신고 기한'],5:['어린이날 용돈과 증여','가정의 달 부모님 증여'],6:['재산세 과세기준일 6월 1일','주택 수 계산','상반기 양도 계획'],7:['재산세 고지','일시적 2주택'],8:['세법개정안 — 상속·증여','하반기 증여 계획'],9:['재산세 2기','추석 용돈과 증여','종부세 합산배제 신고'],10:['종부세 대비 공동명의','증여 시점 계획'],11:['종부세 고지서 확인','연말 전 양도 시기 조정'],12:['종부세 납부','올해 팔까 내년에 팔까 — 양도 시기','연내 증여 마무리']},
+ etc:{1:['연말정산 간소화 자료','새해 달라지는 공제','월세 세액공제'],2:['연말정산 놓친 공제','맞벌이 부양가족 나누기','의료비 공제'],3:['연말정산 결과 확인','경정청구'],4:['금융소득 종합과세','ISA 만기'],5:['해외주식 양도세 신고','N잡러 종합소득세','근로·자녀장려금'],6:['기한후신고와 가산세'],7:['반기 근로장려금','가상자산 과세 동향'],8:['세법개정안 정리','연금계좌 세액공제'],9:['세무조사 시즌','추석 상여'],10:['연말정산 미리보기','연금저축·IRP 납입'],11:['연말정산 미리보기','신용카드 소득공제 점검'],12:['연금저축·IRP 연말 납입','연말정산 막판 체크','해외주식 손익 통산','새해 달라지는 세법']}};
+const LAWHINT=['상속 순위와 법정상속분','유류분','부부 재산과 이혼 재산분할','전세 계약과 임대차보호법','프리랜서 3.3% vs 근로자','직원 4대보험·퇴직금','법인 설립과 주주 구성'];
+function seasonHints(cat){const m=new Date().getMonth()+1;if(cat==='law')return LAWHINT;if(SEASON[cat])return SEASON[cat][m];return ['book','prop','etc'].flatMap(c=>SEASON[c][m].slice(0,2))}
+function reader(p){if(p.target)return `${p.target} (세금을 잘 모르는 사람도 따라올 수 있게)`;return ({book:'세금을 잘 모르는 개인사업자·프리랜서·막 창업한 사장님',prop:'세금을 잘 모르는 부모·직장인·집 한 채 가진 사람',etc:'세금을 잘 모르는 직장인·N잡러·투자 초보',law:'법과 세금 사이에서 헷갈리는 일반인'})[p.cat]||'세금을 잘 모르는 일반 납세자'}
+P.topics=({cat,targets,focus,done,n,mode})=>`너는 '${SET.name}'(${SET.fullName}, ${SET.handle})의 콘텐츠 편집장이다. 세무사가 운영하는 네이버 블로그·스레드·인스타에 올릴 주제를 ${mode==='series'?'블로그 시리즈로 기획':'추천'}한다.
 오늘: ${today()}
-[이번 달 시즌 힌트 — 날짜·기한은 확인한 것만 쓴다]
-${SEASON[new Date().getMonth()+1].join(' / ')}
-[요청자가 원하는 방향] ${focus||'(없음 — 시기에 맞게 골고루)'}
+[분야] ${cat?`${CAT[cat].n} — ${CAT[cat].d}`:'전체 — 아래 네 분야를 골고루\n'+CATS.map(c=>`- ${c[1]}: ${c[2]}`).join('\n')}
+[독자·업종] ${targets.length?targets.join(', '):'(정하지 않음 — 분야에 맞게 고른다)'}
+[이번 달 시즌 힌트 — 날짜·기한은 확인한 것만 쓴다] ${seasonHints(cat).join(' / ')}
+[요청자가 원하는 방향] ${focus||'(없음)'}
 [이미 쓴 글·폴더 — 같은 주제는 피하고, 겹치면 각도를 바꾼 후속 글로]
 ${done.length?done.slice(0,60).map(x=>'- '+x).join('\n'):'(없음)'}
-[규칙]
-- ${n}개. 독자는 세금을 잘 모르는 부모·직장인·집 한 채 가진 사람.
-- 앞으로 2~4주 안에 검색이 늘어날 주제를 먼저: 신고·납부 기한, 시행일이 다가오는 제도, 새로 나온 개정안·보도자료, 계절 행사(명절·방학·새해).
-- 분야를 섞는다: 상속·증여·양도 절반 이상, 아이 자산관리 1~2개, 경제공부 1~2개.
+[공통 규칙]
+- 독자는 세금을 잘 모르는 사람. 업종이 정해졌으면 그 업종 사장님·크리에이터가 실제로 묻는 질문(수익 구조, 사업자등록, 간이·일반과세, 경비, 신고 시기, 4대보험, 해외 수익 등)에서 출발한다.
 - topic은 글 하나로 끝나게 구체적으로(누가, 어떤 상황에서, 무엇이 궁금한지). 상담에서 실제로 받을 법한 질문 느낌.
 - 확인하지 못한 세율·금액·날짜는 쓰지 않는다. 국회 심의 중이거나 발표안이면 status를 "개정안"으로, 확인이 더 필요하면 "확인 필요"로.
+- 그외 다른법 주제는 세무사 관점에서 세금과 맞닿는 부분을 중심으로 잡고, 법률 판단은 해당 전문가 확인이 필요하다는 전제로 기획한다.
+${mode==='series'?`[시리즈 규칙]
+- ${n}편짜리 블로그 시리즈. 1편은 입문(이 독자가 알아야 할 세금 전체 지도), 그다음 기초 → 신고 실무 → 경비·절세 → 자주 하는 실수 순으로 자연스럽게 이어지게 짠다(분야에 맞게 바꾼다).
+- 각 편은 앞 편을 안 읽어도 이해되고, 끝에서 다음 편을 예고할 수 있게.
+- 시리즈 이름은 검색되는 말로 짧게(예: "유튜버 세금 A to Z").
+[출력] 아래 JSON 하나만. 설명 없이.
+{"series":{"name":"","category":"기장|재산제세|기타세무|그외 다른법","target":"독자·업종","why":"이 시리즈를 지금 하면 좋은 이유 한 줄","posts":[{"topic":"","keyword":"메인 키워드","issues":["핵심 쟁점","핵심 쟁점"],"hook":"스레드 첫 줄 예시","status":"확정|개정안|확인 필요"}]}}`
+:`[추천 규칙]
+- ${n}개. 앞으로 2~4주 안에 검색이 늘어날 주제(신고·납부 기한, 시행일, 개정안, 계절 행사)를 먼저, 그다음 꾸준히 검색되는 기본 질문.
+- ${cat?'이 분야 안에서만 고른다.':'네 분야를 섞는다.'}${targets.length>1?' 업종을 골고루 섞는다.':''}
 - 이미 쓴 글의 후속이면 series에 그 글 제목을 적는다.
 [출력] 아래 JSON 하나만. 설명 없이.
-{"topics":[{"topic":"","category":"상속·증여·양도|아이 자산관리|경제공부","why":"지금 써야 하는 이유 한 줄","when":"추천 발행 시기(예: 12월 셋째 주)","keyword":"메인 키워드","issues":["핵심 쟁점","핵심 쟁점"],"hook":"스레드 첫 줄 예시","status":"확정|개정안|확인 필요","series":""}]}`;
-const TP={get(){return LS.get('lyn.topics',{at:0,items:[],sources:[],focus:''})},set(v){LS.set('lyn.topics',v)}};
+{"topics":[{"topic":"","category":"기장|재산제세|기타세무|그외 다른법","target":"독자·업종","why":"지금 써야 하는 이유 한 줄","when":"추천 발행 시기(예: 12월 셋째 주)","keyword":"메인 키워드","issues":["핵심 쟁점","핵심 쟁점"],"hook":"스레드 첫 줄 예시","status":"확정|개정안|확인 필요","series":""}]}`}`;
+const TP={get(){return Object.assign({at:0,items:[],sources:[],focus:'',cat:'',targets:[],mode:'topics',series:null,used:[]},LS.get('lyn.topics',{}))},set(v){LS.set('lyn.topics',v)},put(o){this.set(Object.assign(this.get(),o))}};
 async function doneTopics(){const out=new Set();Store.list().forEach(p=>{if(p.blog.title)out.add(p.blog.title);else if(p.topic)out.add(p.topic)});
  if(Drive.mcp&&(LS.get('lyn.driveUsed',0)||Drive.status==='connected')&&SET.driveFolder){
   try{const r=await Drive.call('search_files',{query:`parentId = '${qs_(SET.driveFolder)}' and mimeType = '${FOLDER_MIME}' and trashed = false`,excludeContentSnippets:true,pageSize:60,orderBy:'modifiedTime desc'});
    (r?.files||[]).forEach(f=>f?.title&&out.add(String(f.title).replace(/^\d{4}-\d{2}-\d{2}_/,'').replace(/_/g,' ')))}catch{}}
  return [...out]}
-function startFromTopic(t){const p=newProject(t.topic);p.issues=(t.issues||[]).filter(Boolean).join('\n');if(t.keyword)p.keywords.main=t.keyword;
- p.memo=[t.why&&'[추천 이유] '+t.why,t.when&&'[추천 발행 시기] '+t.when].filter(Boolean).join('\n');
- if(t.status&&t.status!=='확정')p.pending=`${t.status} — 발행 전 확인`;if(t.series)p.series.prev=t.series;if(t.hook)p.threads.hooks=[t.hook];
- Store.save(p);const v=TP.get();v.used=[...new Set([...(v.used||[]),t.topic])];TP.set(v);location.hash='p-'+p.id}
+function topicProject(t,ctx={}){const p=newProject(t.topic);p.issues=(t.issues||[]).filter(Boolean).join('\n');if(t.keyword)p.keywords.main=t.keyword;
+ p.cat=catKey(t.category||ctx.category)||TP.get().cat||'';p.target=t.target||ctx.target||'';
+ p.memo=[(t.why||ctx.why)&&'[추천 이유] '+(t.why||ctx.why),t.when&&'[추천 발행 시기] '+t.when].filter(Boolean).join('\n');
+ if(t.status&&t.status!=='확정')p.pending=`${t.status} — 발행 전 확인`;if(t.series)p.series.prev=t.series;if(t.hook)p.threads.hooks=[t.hook];return p}
+function markUsed(list){TP.put({used:[...new Set([...(TP.get().used||[]),...list])]})}
+function startFromTopic(t,ctx){const p=topicProject(t,ctx);Store.save(p);markUsed([t.topic]);location.hash='p-'+p.id}
+function startSeries(S,only){const posts=S.posts,lab=i=>`${S.name} ${i+1}편 — ${posts[i].topic}`;
+ const ps=posts.map((t,i)=>{if(only!=null&&i!==only)return null;const p=topicProject(t,S);p.seriesName=S.name;p.seriesNo=i+1;p.series.prev=i?lab(i-1):'';p.series.next=i<posts.length-1?lab(i+1):'';return p}).filter(Boolean);
+ ps.reverse().forEach(p=>Store.save(p));markUsed(ps.map(p=>p.topic));location.hash='p-'+ps[ps.length-1].id}
 
 /* ============ 프로젝트 모델 ============ */
 const PUBS=[['blog','블로그'],['threads','스레드'],['insta','인스타 카드'],['reels','릴스']];
@@ -518,7 +538,7 @@ function newProject(topic){const id=uid();return {id,createdAt:Date.now(),update
  blog:{titles:[],title:'',body:'',tags:'',check:'',target:2300,sources:[]},
  threads:{type:'auto',hooks:[],posts:[''],check:'',comment:'',replies:[]},
  insta:{sub:'cards',ratio:'4:5',tpl:'beige',sel:0,slides:[],caption:'',tags:'',reels:{script:'',caption:''},thumb:{tag:'',title:'',sub:''}},
- publish:Object.fromEntries(PUBS.map(([k])=>[k,{state:'draft',date:'',url:''}])),drive:{}}}
+ publish:Object.fromEntries(PUBS.map(([k])=>[k,{state:'draft',date:'',url:''}])),drive:{},cat:TP.get().cat||'',target:'',seriesName:'',seriesNo:0}}
 function fix(p){const n=newProject('');for(const k in n){if(p[k]==null)p[k]=n[k];else if(typeof n[k]==='object'&&!Array.isArray(n[k]))for(const j in n[k])if(p[k][j]==null)p[k][j]=n[k][j]}return p}
 function stageDone(p){return {plan:!!(p.issues||p.keywords.main),blog:nospace(p.blog.body)>600,threads:p.threads.posts.some(x=>x.trim()),insta:p.insta.slides.length>0||!!p.insta.reels.script,publish:PUBS.every(([k])=>['skip','done'].includes(p.publish[k].state))}}
 function progress(p){const d=stageDone(p);return Math.round(Object.values(d).filter(Boolean).length/5*100)}
@@ -646,7 +666,7 @@ function route(){const h=location.hash.slice(1)||'home';
  viewHome();
 }
 function render(){route()}
-window.addEventListener('hashchange',route);
+window.addEventListener('hashchange',()=>{route();scrollTo(0,0)});
 $('#newBtn').onclick=e=>{e.preventDefault();location.hash='home';setTimeout(()=>{const i=$('#topicIn');i?.focus();i?.scrollIntoView({block:'center'})},50)};
 
 /* ============ 홈 ============ */
@@ -662,47 +682,76 @@ function viewHome(){
    ${soon.length?`<div class="startbox" style="padding:8px 12px;font-size:13px">${soon.map(x=>`<div><a href="#p-${esc(x.p.id)}">⏰ ${esc(x.date.slice(5).replace('-','/'))} ${esc(x.n)} · ${esc(x.p.topic)}</a></div>`).join('')}</div>`:''}
   </div></div></div></div>
  <div class="stages">${STAGES.map(([k,n,ic,d],i)=>`<div class="stage"><div>${esc(n)}</div><div class="ic">${icon(ic)}</div><small>${esc(d)}</small><span class="lv">STAGE ${i+1}</span></div>`).join('')}</div>
- <section class="px" id="tpSec"><div class="sec-h"><h2>${icon('key')} 뭐 쓰지? 주제 추천</h2><span class="hint g">${new Date().getMonth()+1}월 시즌</span></div>
-  <div class="season" aria-label="이번 달 시즌 키워드">${SEASON[new Date().getMonth()+1].map(x=>`<button class="sm ghost" data-season="${esc(x)}">${esc(x)}</button>`).join('')}</div>
-  <div class="row"><input id="tpFocus" class="grow" placeholder="관심 분야나 최근 상담 키워드 (선택) 예) 아이 증여, 연말 양도" aria-label="추천 방향" value="${esc(TP.get().focus||'')}"><select id="tpN" style="width:auto" aria-label="추천 개수">${[6,8,10].map(n=>`<option ${n===8?'selected':''}>${n}</option>`).join('')}</select><button class="go" id="tpGo">✦ 주제 추천 받기</button></div>
-  ${AI.canSearch()?`<label class="row hint" style="gap:6px"><input type="checkbox" id="tpSearch" style="width:auto;min-height:auto" checked> 웹 검색으로 최근 세법·보도자료 반영 (느려요)</label>`:''}
-  ${busyBox('tpBusy')}
-  <div id="tpList"></div></section>
+ <section class="px" id="tpSec"></section>
  <section><div class="sec-h"><h2>${icon('save')} 내 글 <span class="muted" style="font-size:13px">${list.length}개</span></h2>
-  <div class="row"><input id="q" placeholder="글 검색" style="width:200px" aria-label="글 검색"><select id="flt" aria-label="상태 거르기" style="width:auto"><option value="">전체</option><option value="todo">발행 전</option><option value="done">모두 발행</option></select></div></div>
+  <div class="row"><input id="q" placeholder="글 검색" style="width:200px" aria-label="글 검색"><select id="fcat" aria-label="분야 거르기" style="width:auto"><option value="">모든 분야</option>${CATS.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('')}</select><select id="flt" aria-label="상태 거르기" style="width:auto"><option value="">전체</option><option value="todo">발행 전</option><option value="done">모두 발행</option></select></div></div>
   <div class="cards" id="plist"></div></section>`;
  drawScene();
  $('#startForm').onsubmit=e=>{e.preventDefault();const t=$('#topicIn').value.trim();if(!t){toast('주제를 적어주세요');return}const p=newProject(t);Store.save(p);location.hash='p-'+p.id};
- const draw=()=>{const q=$('#q').value.trim(),f=$('#flt').value;
-  const items=list.filter(p=>!q||(p.topic+p.blog.title).includes(q)).filter(p=>!f||(f==='done')===stageDone(p).publish);
+ const draw=()=>{const q=$('#q').value.trim(),f=$('#flt').value,fc=$('#fcat').value;
+  const items=list.filter(p=>!q||(p.topic+p.blog.title).includes(q)).filter(p=>!f||(f==='done')===stageDone(p).publish).filter(p=>!fc||p.cat===fc);
   $('#plist').innerHTML=items.length?items.map(p=>{const pr=progress(p);return `<article class="px pcard" tabindex="0" data-id="${esc(p.id)}">
    <div class="spread"><span class="badge">${new Date(p.updatedAt).toLocaleDateString('ko-KR')}</span><span class="badge">${pr}%</span></div>
    <h3>${esc(p.blog.title||p.topic||'제목 없음')}</h3>
-   ${p.keywords.main?`<div><span class="chip main">${esc(p.keywords.main)}</span></div>`:''}
+   <div class="row">${p.cat?`<span class="badge">${esc(catName(p.cat))}</span>`:''}${p.target?`<span class="badge">${esc(p.target)}</span>`:''}${p.seriesName?`<span class="badge">📚 ${esc(p.seriesName)} ${p.seriesNo}편</span>`:''}${p.keywords.main?`<span class="chip main">${esc(p.keywords.main)}</span>`:''}</div>
    <div class="row">${PUBS.map(([k,n])=>`<span class="badge b-${esc(p.publish[k].state)}">${esc(n)} · ${esc(Object.fromEntries(PSTATE)[p.publish[k].state])}</span>`).join('')}</div>
    <div class="bar"><i style="width:${pr}%"></i></div></article>`}).join(''):`<div class="px empty"><p class="g">아직 글이 없어요.</p><p class="hint">위 칸에 주제를 적고 시작하기를 눌러보세요.</p></div>`;
   $$('.pcard').forEach(c=>{const go=()=>location.hash='p-'+c.dataset.id;c.onclick=go;c.onkeydown=e=>{if(e.key==='Enter')go()}})};
- $('#q').oninput=draw;$('#flt').onchange=draw;draw();
- $$('[data-season]').forEach(b=>b.onclick=()=>{const i=$('#topicIn');i.value=b.dataset.season;i.focus();i.scrollIntoView({block:'center',behavior:'smooth'})});
- const tpDraw=()=>{const v=TP.get(),used=new Set(v.used||[]);const box=$('#tpList');if(!box)return;
-  if(!v.items.length){box.innerHTML=`<p class="hint">시즌 키워드를 누르면 위 시작 칸에 들어가요. ‘주제 추천 받기’를 누르면 이번 달 일정과 이미 쓴 글${Drive.mcp?'·드라이브 폴더':''}을 보고 겹치지 않는 주제를 골라드려요.</p>`;return}
-  box.innerHTML=`<p class="hint">${new Date(v.at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})} 추천${v.focus?' · '+esc(v.focus):''} · 누르면 기획 칸이 채워진 글이 바로 만들어져요</p>
+ $('#q').oninput=draw;$('#flt').onchange=draw;$('#fcat').onchange=draw;draw();
+ tpRender();
+}
+function tpRender(){const box=$('#tpSec');if(!box)return;const v=TP.get(),cat=v.cat||'',mode=v.mode||'topics',tg=v.targets||[],m=new Date().getMonth()+1;
+ const nOpts=mode==='series'?[[3,'3편'],[4,'4편'],[5,'5편'],[6,'6편'],[8,'8편']]:[[6,'6개'],[8,'8개'],[10,'10개']],nDef=mode==='series'?5:8;
+ box.innerHTML=`<div class="sec-h"><h2>${icon('key')} 뭐 쓰지? 주제 추천</h2><span class="hint g">${m}월 시즌</span></div>
+  <div class="row" role="tablist" aria-label="분야">${[['','전체'],...CATS.map(c=>[c[0],c[1]])].map(([k,n])=>`<button class="${cat===k?'gold':'ghost'}" data-tcat="${k}" role="tab" aria-selected="${cat===k}">${n}</button>`).join('')}</div>
+  <p class="hint">${cat?esc(CAT[cat].d):'기장 · 재산제세 · 기타세무 · 그외 다른법을 골고루 섞어 추천해요'}</p>
+  <label class="k">독자 · 업종 <span class="hint">여러 개 골라도 돼요. 안 고르면 분야에 맞게 골라요</span></label>
+  <div class="season">${[...TARGETS,...tg.filter(x=>!TARGETS.includes(x))].map(x=>`<button class="sm ${tg.includes(x)?'gold':'ghost'}" data-ttg="${esc(x)}" aria-pressed="${tg.includes(x)}">${esc(x)}</button>`).join('')}<form id="tgForm" class="row" style="gap:4px"><input id="tgIn" placeholder="다른 업종" style="width:130px;min-height:34px" aria-label="다른 업종 추가"><button class="sm ghost" type="submit">추가</button></form></div>
+  <label class="k">이번 달 시즌 키워드 <span class="hint">누르면 위 시작 칸에 들어가요</span></label>
+  <div class="season">${seasonHints(cat).map(x=>`<button class="sm ghost" data-season="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+  <div class="row" style="margin-top:8px"><button class="sm ${mode==='topics'?'gold':'ghost'}" data-tmode="topics" aria-pressed="${mode==='topics'}">주제 여러 개</button><button class="sm ${mode==='series'?'gold':'ghost'}" data-tmode="series" aria-pressed="${mode==='series'}">블로그 시리즈 기획</button></div>
+  <div class="row"><input id="tpFocus" class="grow" placeholder="${mode==='series'?'예) 유튜버가 처음 사업자 낼 때부터 종소세까지':'관심 주제나 최근 상담 키워드 (선택)'}" aria-label="추천 방향" value="${esc(v.focus||'')}"><select id="tpN" style="width:auto" aria-label="개수">${nOpts.map(([n,l])=>`<option value="${n}" ${n===nDef?'selected':''}>${l}</option>`).join('')}</select><button class="go" id="tpGo">✦ ${mode==='series'?'시리즈 기획 받기':'주제 추천 받기'}</button></div>
+  ${AI.canSearch()?`<label class="row hint" style="gap:6px"><input type="checkbox" id="tpSearch" style="width:auto;min-height:auto" checked> 웹 검색으로 최근 세법·보도자료 반영 (느려요)</label>`:''}
+  ${busyBox('tpBusy')}
+  <div id="tpList"></div>`;
+ $$('[data-tcat]',box).forEach(b=>b.onclick=()=>{TP.put({cat:b.dataset.tcat});tpRender()});
+ $$('[data-ttg]',box).forEach(b=>b.onclick=()=>{const x=b.dataset.ttg,t=TP.get().targets||[];TP.put({targets:t.includes(x)?t.filter(y=>y!==x):[...t,x]});tpRender()});
+ $('#tgForm').onsubmit=e=>{e.preventDefault();const x=$('#tgIn').value.trim();if(!x)return;const t=TP.get().targets||[];if(!t.includes(x))TP.put({targets:[...t,x]});tpRender()};
+ $$('[data-tmode]',box).forEach(b=>b.onclick=()=>{TP.put({mode:b.dataset.tmode});tpRender()});
+ $$('[data-season]',box).forEach(b=>b.onclick=()=>{const i=$('#topicIn');i.value=b.dataset.season;i.focus();i.scrollIntoView({block:'center',behavior:'smooth'})});
+ $('#tpFocus').onchange=e=>TP.put({focus:e.target.value.trim()});
+ $('#tpGo').onclick=async()=>{const w=TP.get(),focus=$('#tpFocus').value.trim(),n=+$('#tpN').value;$('#tpGo').disabled=true;TP.put({focus});
+  try{const done=await doneTopics();const r=await run('tpBusy',P.topics({cat:w.cat,targets:w.targets||[],focus,done,n,mode:w.mode}),{search:!!$('#tpSearch')?.checked,tier:'default'});if(!r)return;
+   const j=pickJSON(r.text);const S=x=>String(x??''),clean=t=>({topic:S(t.topic),category:S(t.category),target:S(t.target),why:S(t.why),when:S(t.when),keyword:S(t.keyword),issues:Array.isArray(t.issues)?t.issues.map(S):[],hook:S(t.hook),status:S(t.status),series:S(t.series)});
+   if(w.mode==='series'){const se=j.series||j;const posts=(se.posts||[]).filter(t=>t&&t.topic).map(clean);if(!posts.length)throw new Error('시리즈 결과를 읽지 못했어요');
+    TP.put({at:Date.now(),series:{name:S(se.name)||'시리즈',category:S(se.category)||catName(w.cat),target:S(se.target)||(w.targets||[]).join(', '),why:S(se.why),posts},sources:r.sources||[]});toast(`${posts.length}편 시리즈를 짰어요`)}
+   else{const items=(j.topics||[]).filter(t=>t&&t.topic).map(clean);if(!items.length)throw new Error('추천 결과를 읽지 못했어요');
+    TP.put({at:Date.now(),items,sources:r.sources||[]});toast(`주제 ${items.length}개를 추천했어요`)}
+   tpDraw()}
+  catch(e){toast(e.message||'추천에 실패했어요',3500)}finally{if($('#tpGo'))$('#tpGo').disabled=false}};
+ tpDraw()}
+function tpDraw(){const v=TP.get(),used=new Set(v.used||[]);const box=$('#tpList');if(!box)return;
+ const when=v.at?`${new Date(v.at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})} 추천 · `:'';
+ const badges=t=>`${t.category?`<span class="badge">${esc(t.category)}</span>`:''}${t.target?`<span class="badge">${esc(t.target)}</span>`:''}${t.status&&t.status!=='확정'?`<span class="badge b-draft">${esc(t.status)}</span>`:''}${t.when?`<span class="badge">${esc(t.when)}</span>`:''}${used.has(t.topic)?'<span class="badge b-done">시작함</span>':''}`;
+ if(v.mode==='series'){const S=v.series;
+  if(!S){box.innerHTML=`<p class="hint">업종과 분야를 고르고 ‘시리즈 기획 받기’를 누르면 입문 → 신고 실무 → 절세 → 실수 사례 순으로 이어지는 블로그 연재를 짜드려요. 글마다 이전 글·다음 글 예고가 연결돼요.</p>`;return}
+  box.innerHTML=`<article class="px tp" style="margin:12px 4px"><div class="row">${badges({category:S.category,target:S.target})}</div>
+   <h3 style="font-size:19px">📚 ${esc(S.name)} <span class="hint">${S.posts.length}편</span></h3>${S.why?`<p class="hint">${esc(S.why)}</p>`:''}
+   <ol class="series">${S.posts.map((t,i)=>`<li class="${used.has(t.topic)?'used':''}"><div class="spread" style="gap:8px;align-items:flex-start"><div><b>${esc(t.topic)}</b>${t.keyword?` <span class="chip main">${esc(t.keyword)}</span>`:''}${t.status&&t.status!=='확정'?` <span class="badge b-draft">${esc(t.status)}</span>`:''}${used.has(t.topic)?' <span class="badge b-done">시작함</span>':''}${t.hook?`<div class="hint">💬 ${esc(t.hook)}</div>`:''}</div><button class="sm ghost" data-sone="${i}">이 편만 시작</button></div></li>`).join('')}</ol>
+   <div class="row"><button class="go" id="sAll">시리즈 ${S.posts.length}편 한 번에 만들기</button><span class="hint">${when}편마다 이전 글·다음 글 예고가 채워져요</span></div></article>${srcList(v.sources)}`;
+  $$('[data-sone]',box).forEach(b=>b.onclick=()=>startSeries(S,+b.dataset.sone));
+  $('#sAll').onclick=()=>{openDlg(`<h2>시리즈 ${S.posts.length}편을 만들까요?</h2><p>“${esc(S.name)}” 글 ${S.posts.length}개가 내 글 목록에 생기고, 1편이 열려요. 글마다 분야·독자·쟁점·키워드와 이전/다음 글 예고가 채워져요.</p><div class="row" style="justify-content:flex-end"><button class="ghost" id="dNo">아니요</button><button class="go" id="dYes">만들기</button></div>`);$('#dNo').onclick=closeDlg;$('#dYes').onclick=()=>{closeDlg();startSeries(S)}};
+  return}
+ if(!v.items.length){box.innerHTML=`<p class="hint">분야와 업종을 고르고 ‘주제 추천 받기’를 누르면 이번 달 일정과 이미 쓴 글${Drive.mcp?'·드라이브 폴더':''}을 보고 겹치지 않는 주제를 골라드려요.</p>`;return}
+ box.innerHTML=`<p class="hint">${when}누르면 기획 칸이 채워진 글이 바로 만들어져요</p>
   <div class="cards">${v.items.map((t,i)=>`<article class="px pcard tp ${used.has(t.topic)?'used':''}">
-   <div class="row"><span class="badge">${esc(t.category||'')}</span>${t.status&&t.status!=='확정'?`<span class="badge b-draft">${esc(t.status)}</span>`:''}${t.when?`<span class="badge">${esc(t.when)}</span>`:''}${used.has(t.topic)?'<span class="badge b-done">시작함</span>':''}</div>
+   <div class="row">${badges(t)}</div>
    <h3>${esc(t.topic)}</h3>${t.why?`<p class="hint">${esc(t.why)}</p>`:''}
    ${t.keyword?`<div><span class="chip main">${esc(t.keyword)}</span></div>`:''}
    ${t.hook?`<p>💬 ${esc(t.hook)}</p>`:''}
    <div class="row"><button class="sm go" data-tpgo="${i}">이 주제로 시작 →</button><button class="sm ghost" data-tpx="${i}">숨기기</button></div></article>`).join('')}</div>${srcList(v.sources)}`;
-  $$('[data-tpgo]',box).forEach(b=>b.onclick=()=>startFromTopic(TP.get().items[+b.dataset.tpgo]));
-  $$('[data-tpx]',box).forEach(b=>b.onclick=()=>{const w=TP.get();w.items.splice(+b.dataset.tpx,1);TP.set(w);tpDraw()})};
- tpDraw();
- $('#tpGo').onclick=async()=>{const focus=$('#tpFocus').value.trim(),n=+$('#tpN').value;const btn=$('#tpGo');btn.disabled=true;
-  try{const done=await doneTopics();const r=await run('tpBusy',P.topics(focus,done,n),{search:!!$('#tpSearch')?.checked,tier:'default'});if(!r)return;
-   const j=pickJSON(r.text);const items=(j.topics||[]).filter(t=>t&&t.topic).map(t=>({topic:String(t.topic),category:String(t.category||''),why:String(t.why||''),when:String(t.when||''),keyword:String(t.keyword||''),issues:Array.isArray(t.issues)?t.issues.map(String):[],hook:String(t.hook||''),status:String(t.status||''),series:String(t.series||'')}));
-   if(!items.length)throw new Error('추천 결과를 읽지 못했어요');
-   TP.set({at:Date.now(),items,sources:r.sources||[],focus,used:TP.get().used||[]});tpDraw();toast(`주제 ${items.length}개를 추천했어요`)}
-  catch(e){toast(e.message||'추천에 실패했어요',3500)}finally{if($('#tpGo'))$('#tpGo').disabled=false}};
-}
+ $$('[data-tpgo]',box).forEach(b=>b.onclick=()=>startFromTopic(TP.get().items[+b.dataset.tpgo]));
+ $$('[data-tpx]',box).forEach(b=>b.onclick=()=>{const w=TP.get();w.items.splice(+b.dataset.tpx,1);TP.set(w);tpDraw()})}
 
 /* 도트 마을 그림 (화면 비율에 맞춰 1칸=정사각 픽셀) */
 let sceneRAF;
@@ -754,6 +803,7 @@ function viewProject(){const p=cur;
   <div class="row"><a class="btn sm ghost" href="#home">← 작업실</a><span id="drvBox"></span><button class="sm ghost" id="pExport">백업 복사</button><button class="sm bad" id="pDel">이 글 삭제</button></div></div>
   <dl class="ptitle" style="margin-top:10px">
    <dt>주제</dt><dd><input id="pTopic" value="${esc(p.topic)}" aria-label="주제"></dd>
+   <dt>분야</dt><dd class="row"><select id="pCat" style="width:auto" aria-label="분야"><option value="">정하지 않음</option>${CATS.map(c=>`<option value="${c[0]}" ${p.cat===c[0]?'selected':''}>${c[1]}</option>`).join('')}</select><input id="pTarget" list="tgList" value="${esc(p.target)}" placeholder="독자·업종 (예: 유튜버·크리에이터)" style="max-width:280px" aria-label="독자·업종"><datalist id="tgList">${TARGETS.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>${p.seriesName?`<span class="badge">📚 ${esc(p.seriesName)} ${p.seriesNo}편</span>`:''}</dd>
    <dt>키워드</dt><dd id="kwBox"></dd>
    <dt>기준 시점</dt><dd><input id="pBasis" value="${esc(p.basis)}" style="max-width:160px" aria-label="기준 시점"></dd>
   </dl><div id="drvLine" class="hint"></div></section>
@@ -762,6 +812,7 @@ function viewProject(){const p=cur;
  $('#pTitle').textContent=p.blog.title||p.topic||'제목 없음';
  $('#pTopic').oninput=e=>{p.topic=e.target.value;if(!p.blog.title)$('#pTitle').textContent=p.topic;Store.save(p,false)};
  $('#pBasis').oninput=e=>{p.basis=e.target.value;Store.save(p,false)};
+ $('#pCat').onchange=e=>{p.cat=e.target.value;Store.save(p)};$('#pTarget').oninput=e=>{p.target=e.target.value.trim();Store.save(p,false)};
  $('#pDel').onclick=()=>{openDlg(`<h2>이 글을 지울까요?</h2><p>“${esc(p.topic)}” 작업이 모두 사라지고 되돌릴 수 없어요.</p><div class="row" style="justify-content:flex-end"><button class="ghost" id="dNo">아니요</button><button class="bad" id="dYes">지우기</button></div>`);$('#dNo').onclick=closeDlg;$('#dYes').onclick=async()=>{closeDlg();await Store.remove(p.id);location.hash='home';toast('지웠어요')}};
  $('#pExport').onclick=()=>copyText(JSON.stringify(p));
  $$('[data-st]').forEach(b=>b.onclick=()=>{p.tab=b.dataset.st;Store.save(p,false);viewProject();$('#stage').scrollIntoView({block:'start',behavior:'smooth'})});
