@@ -4,7 +4,7 @@
 사용법
   python3 reels/make_reel.py 원본.mp4                 # 받아쓰기부터 끝까지
   python3 reels/make_reel.py 원본.mp4 --subs 자막.srt  # 고친 자막으로 다시 뽑기
-  옵션: --out 결과.mp4  --bgm 배경음.mp3  --footer "하단 고정 문구"  --model small
+  옵션: --out 결과.mp4  --bgm 배경음.mp3  --footer "하단 고정 문구"  --model small  --sub-top 740(자막 위쪽 배치)
 
 결과: <이름>_자막.srt (고칠 때 쓰는 자막), <이름>_완성.mp4
 
@@ -109,7 +109,8 @@ def read_srt(path):
     return cues
 
 
-def write_ass(cues, path, footer, dur):
+def write_ass(cues, path, footer, dur, sub_top=None):
+    cap_align, cap_margin = (8, sub_top) if sub_top is not None else (2, 560)
     head = f"""[Script Info]
 ScriptType: v4.00+
 PlayResX: {W}
@@ -118,7 +119,7 @@ WrapStyle: 2
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Cap,Pretendard ExtraBold,76,&H00FFFFFF,&H00FFFFFF,&H00402C19,&H80000000,0,0,0,0,100,100,0,0,1,7,0,2,80,80,560,1
+Style: Cap,Pretendard ExtraBold,76,&H00FFFFFF,&H00FFFFFF,&H00402C19,&H80000000,0,0,0,0,100,100,0,0,1,7,0,{cap_align},80,80,{cap_margin},1
 Style: Foot,Pretendard,32,&H00FFFFFF,&H00FFFFFF,&H00402C19,&H80000000,0,0,0,0,100,100,0,0,1,3,0,2,60,60,300,1
 
 [Events]
@@ -165,6 +166,7 @@ def main():
     p.add_argument("--bgm")
     p.add_argument("--footer", default=None, help="하단 고정 문구. 기본은 운영 지침 안내 문구, 빈 문자열이면 생략")
     p.add_argument("--model", default="small")
+    p.add_argument("--sub-top", type=int, help="자막을 위에서 이 높이(px)부터 표시 (기본: 아래쪽)")
     a = p.parse_args()
     base = os.path.splitext(a.video)[0]
     srt = a.subs or base + "_자막.srt"
@@ -178,7 +180,7 @@ def main():
     if dur > MAX_SEC:
         print(f"주의: 영상이 {dur:.0f}초예요. 인스타 지침은 50초 이내예요.")
     ass = base + "_자막.ass"
-    write_ass(cues, ass, footer, dur)
+    write_ass(cues, ass, footer, dur, a.sub_top)
     out = a.out or base + "_완성.mp4"
     render(a.video, ass, out, a.bgm)
     print(f"자막 {len(cues)}개 -> {srt}\n완성 -> {out}")
