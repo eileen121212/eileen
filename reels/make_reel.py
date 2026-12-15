@@ -7,14 +7,22 @@
   옵션: --out 결과.mp4  --bgm 배경음.mp3  --footer "하단 고정 문구"  --model small
 
 결과: <이름>_자막.srt (고칠 때 쓰는 자막), <이름>_완성.mp4
+
+'린세무사 콘텐츠 운영 지침'(공통 규칙 · ③ 인스타)에 맞춘 기본값
+- 자막은 크게, 인스타 그리드(4:5, 세로 285~1635px)에 잘리지 않는 위치
+- 하단 문구: 린세무사 @cta_lyn · 기준 시점 · 일반 정보/개별 상황 안내
+- 50초 넘으면 경고. 색은 딥 네이비 #192C40 테두리, 폰트 프리텐다드
 """
-import argparse, os, re, subprocess, sys
+import argparse, datetime, os, re, subprocess, sys
 
 import numpy as np
 
 W, H = 1080, 1920
 MAX_LINE = 14   # 한 줄 최대 글자 수
 MAX_LINES = 2
+MAX_SEC = 50    # 인스타 지침: 릴스 50초 이내
+# 운영 지침 공통 규칙의 안내 문구 + 인스타 핸들. \N 은 줄바꿈
+FOOTER = "린세무사 @cta_lyn · {ym} 현행 법령 기준\\N일반 정보 제공 · 개별 상황은 다를 수 있음"
 
 
 def run(cmd):
@@ -110,8 +118,8 @@ WrapStyle: 2
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Cap,Pretendard ExtraBold,76,&H00FFFFFF,&H00FFFFFF,&H00192C40,&H80000000,0,0,0,0,100,100,0,0,1,7,0,2,80,80,520,1
-Style: Foot,Pretendard,34,&H00FFFFFF,&H00FFFFFF,&H00192C40,&H80000000,0,0,0,0,100,100,0,0,1,3,0,2,60,60,170,1
+Style: Cap,Pretendard ExtraBold,76,&H00FFFFFF,&H00FFFFFF,&H00192C40,&H80000000,0,0,0,0,100,100,0,0,1,7,0,2,80,80,560,1
+Style: Foot,Pretendard,32,&H00FFFFFF,&H00FFFFFF,&H00192C40,&H80000000,0,0,0,0,100,100,0,0,1,3,0,2,60,60,300,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -124,7 +132,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             f.write(f"Dialogue: 1,{ts_ass(a)},{ts_ass(b)},Cap,,0,0,0,,"
                     r"{\fscx92\fscy92\t(0,120,\fscx100\fscy100)}" f"{wrap(esc(t))}\n")
         if footer:
-            f.write(f"Dialogue: 0,{ts_ass(0)},{ts_ass(dur)},Foot,,0,0,0,,{esc(footer)}\n")
+            f.write(f"Dialogue: 0,{ts_ass(0)},{ts_ass(dur)},Foot,,0,0,0,,{footer}\n")
 
 
 def duration(path):
@@ -155,7 +163,7 @@ def main():
     p.add_argument("--subs", help="고친 자막(.srt)으로 다시 뽑기")
     p.add_argument("--out")
     p.add_argument("--bgm")
-    p.add_argument("--footer", default="")
+    p.add_argument("--footer", default=None, help="하단 고정 문구. 기본은 운영 지침 안내 문구, 빈 문자열이면 생략")
     p.add_argument("--model", default="small")
     a = p.parse_args()
     base = os.path.splitext(a.video)[0]
@@ -165,8 +173,12 @@ def main():
     else:
         cues = transcribe(a.video, a.model)
         write_srt(cues, srt)
+    footer = a.footer if a.footer is not None else FOOTER.format(ym=datetime.date.today().strftime("%Y.%m."))
+    dur = duration(a.video)
+    if dur > MAX_SEC:
+        print(f"주의: 영상이 {dur:.0f}초예요. 인스타 지침은 50초 이내예요.")
     ass = base + "_자막.ass"
-    write_ass(cues, ass, a.footer, duration(a.video))
+    write_ass(cues, ass, footer, dur)
     out = a.out or base + "_완성.mp4"
     render(a.video, ass, out, a.bgm)
     print(f"자막 {len(cues)}개 -> {srt}\n완성 -> {out}")
