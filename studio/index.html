@@ -171,6 +171,10 @@ dialog .px{margin:8px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:50;font-family:Galmuri11;font-size:13px;background:var(--frame);color:#F7F3EA;padding:10px 16px;box-shadow:0 0 0 3px var(--gold);display:none;max-width:90vw}
 .busy{font-family:Galmuri11;font-size:13px;display:none;align-items:center;gap:8px;padding:8px 0}
 .busy.on{display:flex}
+.err{color:light-dark(#a3402a,#f2a28c)}
+#drvLine{font-size:13px;margin-top:8px;min-height:1em}#drvLine a{font-weight:700}
+.tp h3{font-family:Pretendard;font-size:16px;line-height:1.45;margin:6px 0}.tp p{margin:4px 0;font-size:13px}.tp .row{margin-top:6px}.tp.used{opacity:.6}
+.season{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .busy i{width:10px;height:10px;background:var(--gold);animation:blink .6s steps(2) infinite}
 .busy i:nth-child(2){animation-delay:.2s}.busy i:nth-child(3){animation-delay:.4s}
 @keyframes blink{50%{opacity:.2}}
@@ -243,7 +247,8 @@ $('#logoIc').innerHTML=icon('house','#B8914F');
 const DEF_SET={name:'린세무사',fullName:'이영은 세무사',handle:'@lyn__tax',blogId:'lyn_tax',
  greeting:'안녕하세요!\n\n늘 최우선으로 의뢰인의 니즈를 생각하고 고민하는 린세무사입니다\n\nlyn은 linking your needs 의 줄임말입니다 ^^',
  disclaimer:'일반 정보 제공 목적 · 개별 상황은 다를 수 있어요',
- concept:'세무사가 기록하는 우리 가족의 자산 성장기 — 상속·증여·양도 | 경제공부 | 아이 자산관리'};
+ concept:'세무사가 기록하는 우리 가족의 자산 성장기 — 상속·증여·양도 | 경제공부 | 아이 자산관리',
+ driveFolder:'1Wlathvpl7TCWrCTOcokzZnqfHbl4Ylhq',driveAuto:true};
 let SET=Object.assign({},DEF_SET,LS.get('lyn.settings',{}));
 const AIS=Object.assign({mode:'auto',key:'',model:'claude-opus-5-5',effort:'medium'},LS.get('lyn.ai',{}));
 const saveAIS=()=>LS.set('lyn.ai',AIS);
@@ -463,6 +468,47 @@ ${ACCURACY}
 (릴스 캡션 3~5줄 + 해시태그 8~12개, 맨 끝 #린세무사)`
 };
 
+/* ============ 주제 추천 ============ */
+const SEASON={1:['연말정산 간소화 자료 확인','부가세 2기 확정신고','새해 달라진 세법 정리','세뱃돈·용돈 통장과 증여'],
+ 2:['연말정산 놓친 공제','설 용돈 아이 통장','면세사업자 사업장현황신고','집 사기 전 자금조달계획서'],
+ 3:['법인세 신고','연말정산 환급·추가납부','아이 주식계좌 증여 신고','봄 이사철 1주택 비과세'],
+ 4:['부가세 1기 예정','종합소득세 미리 준비','상속세 신고 기한','증여세 신고 기한'],
+ 5:['종합소득세 신고','근로·자녀장려금 신청','어린이날 용돈과 증여','가정의 달 부모님 증여'],
+ 6:['재산세 과세기준일 6월 1일','성실신고 종합소득세','상반기 양도 계획','주택 수 계산'],
+ 7:['부가세 1기 확정신고','재산세 고지','여름방학 아이 경제교육','세법개정안 발표 전 체크'],
+ 8:['세법개정안 발표 정리','개정안 vs 현행 비교','하반기 증여 계획','아이 청약통장'],
+ 9:['재산세 2기','추석 용돈과 증여','세법개정안 국회 심의','종부세 합산배제 신고'],
+ 10:['부가세 2기 예정','연말정산 미리보기','종부세 대비 공동명의','아이 펀드·ISA'],
+ 11:['종부세 고지서 확인','종합소득세 중간예납','연말 전 양도 시기 조정','연말정산 미리보기'],
+ 12:['종부세 납부','올해 팔까 내년에 팔까 — 양도 시기','연내 증여 마무리','새해 달라지는 세법','연말정산 막판 체크']};
+P.topics=(focus,done,n)=>`너는 '${SET.name}'(${SET.fullName}, ${SET.handle})의 콘텐츠 편집장이다. 네이버 블로그·스레드·인스타에 올릴 세금 이야기 주제를 추천한다.
+계정 콘셉트: ${SET.concept}
+오늘: ${today()}
+[이번 달 시즌 힌트 — 날짜·기한은 확인한 것만 쓴다]
+${SEASON[new Date().getMonth()+1].join(' / ')}
+[요청자가 원하는 방향] ${focus||'(없음 — 시기에 맞게 골고루)'}
+[이미 쓴 글·폴더 — 같은 주제는 피하고, 겹치면 각도를 바꾼 후속 글로]
+${done.length?done.slice(0,60).map(x=>'- '+x).join('\n'):'(없음)'}
+[규칙]
+- ${n}개. 독자는 세금을 잘 모르는 부모·직장인·집 한 채 가진 사람.
+- 앞으로 2~4주 안에 검색이 늘어날 주제를 먼저: 신고·납부 기한, 시행일이 다가오는 제도, 새로 나온 개정안·보도자료, 계절 행사(명절·방학·새해).
+- 분야를 섞는다: 상속·증여·양도 절반 이상, 아이 자산관리 1~2개, 경제공부 1~2개.
+- topic은 글 하나로 끝나게 구체적으로(누가, 어떤 상황에서, 무엇이 궁금한지). 상담에서 실제로 받을 법한 질문 느낌.
+- 확인하지 못한 세율·금액·날짜는 쓰지 않는다. 국회 심의 중이거나 발표안이면 status를 "개정안"으로, 확인이 더 필요하면 "확인 필요"로.
+- 이미 쓴 글의 후속이면 series에 그 글 제목을 적는다.
+[출력] 아래 JSON 하나만. 설명 없이.
+{"topics":[{"topic":"","category":"상속·증여·양도|아이 자산관리|경제공부","why":"지금 써야 하는 이유 한 줄","when":"추천 발행 시기(예: 12월 셋째 주)","keyword":"메인 키워드","issues":["핵심 쟁점","핵심 쟁점"],"hook":"스레드 첫 줄 예시","status":"확정|개정안|확인 필요","series":""}]}`;
+const TP={get(){return LS.get('lyn.topics',{at:0,items:[],sources:[],focus:''})},set(v){LS.set('lyn.topics',v)}};
+async function doneTopics(){const out=new Set();Store.list().forEach(p=>{if(p.blog.title)out.add(p.blog.title);else if(p.topic)out.add(p.topic)});
+ if(Drive.mcp&&(LS.get('lyn.driveUsed',0)||Drive.status==='connected')&&SET.driveFolder){
+  try{const r=await Drive.call('search_files',{query:`parentId = '${qs_(SET.driveFolder)}' and mimeType = '${FOLDER_MIME}' and trashed = false`,excludeContentSnippets:true,pageSize:60,orderBy:'modifiedTime desc'});
+   (r?.files||[]).forEach(f=>f?.title&&out.add(String(f.title).replace(/^\d{4}-\d{2}-\d{2}_/,'').replace(/_/g,' ')))}catch{}}
+ return [...out]}
+function startFromTopic(t){const p=newProject(t.topic);p.issues=(t.issues||[]).filter(Boolean).join('\n');if(t.keyword)p.keywords.main=t.keyword;
+ p.memo=[t.why&&'[추천 이유] '+t.why,t.when&&'[추천 발행 시기] '+t.when].filter(Boolean).join('\n');
+ if(t.status&&t.status!=='확정')p.pending=`${t.status} — 발행 전 확인`;if(t.series)p.series.prev=t.series;if(t.hook)p.threads.hooks=[t.hook];
+ Store.save(p);const v=TP.get();v.used=[...new Set([...(v.used||[]),t.topic])];TP.set(v);location.hash='p-'+p.id}
+
 /* ============ 프로젝트 모델 ============ */
 const PUBS=[['blog','블로그'],['threads','스레드'],['insta','인스타 카드'],['reels','릴스']];
 const PSTATE=[['skip','안 함'],['draft','작성 중'],['ready','준비 완료'],['sched','예약'],['done','발행']];
@@ -472,7 +518,7 @@ function newProject(topic){const id=uid();return {id,createdAt:Date.now(),update
  blog:{titles:[],title:'',body:'',tags:'',check:'',target:2300,sources:[]},
  threads:{type:'auto',hooks:[],posts:[''],check:'',comment:'',replies:[]},
  insta:{sub:'cards',ratio:'4:5',tpl:'beige',sel:0,slides:[],caption:'',tags:'',reels:{script:'',caption:''},thumb:{tag:'',title:'',sub:''}},
- publish:Object.fromEntries(PUBS.map(([k])=>[k,{state:'draft',date:'',url:''}]))}}
+ publish:Object.fromEntries(PUBS.map(([k])=>[k,{state:'draft',date:'',url:''}])),drive:{}}}
 function fix(p){const n=newProject('');for(const k in n){if(p[k]==null)p[k]=n[k];else if(typeof n[k]==='object'&&!Array.isArray(n[k]))for(const j in n[k])if(p[k][j]==null)p[k][j]=n[k][j]}return p}
 function stageDone(p){return {plan:!!(p.issues||p.keywords.main),blog:nospace(p.blog.body)>600,threads:p.threads.posts.some(x=>x.trim()),insta:p.insta.slides.length>0||!!p.insta.reels.script,publish:PUBS.every(([k])=>['skip','done'].includes(p.publish[k].state))}}
 function progress(p){const d=stageDone(p);return Math.round(Object.values(d).filter(Boolean).length/5*100)}
@@ -489,6 +535,105 @@ async function saveFile(name,blob){
  if(DL){try{await DL.save({filename:name,data:blob});return true}catch(e){if(e?.code==='declined')return false;if(e?.code==='rate_limited'){toast('잠시 후 다시 눌러주세요');return false}if(e?.code==='host_unavailable'){toast('이 앱에선 저장이 안 돼요. 브라우저에서 열어주세요');return false}}}
  try{const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return true}catch{toast('이 화면에서는 파일 저장이 막혀 있어요');return false}}
 let zipLib;function loadZip(){if(zipLib)return zipLib;zipLib=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';s.onload=()=>res(window.JSZip);s.onerror=()=>rej(new Error('zip 도구를 불러오지 못했어요'));document.head.append(s)});return zipLib}
+let docxLib;function loadDocx(){if(docxLib)return docxLib;docxLib=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/docx@9.16.2/dist/index.iife.js';s.onload=()=>window.docx?res(window.docx):rej(new Error('docx 도구를 불러오지 못했어요'));s.onerror=()=>{docxLib=null;rej(new Error('docx 도구를 불러오지 못했어요'))};document.head.append(s)});return docxLib}
+const b64=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]||'');r.onerror=()=>rej(new Error('파일을 읽지 못했어요'));r.readAsDataURL(blob)});
+const hashStr=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return h.toString(36)+'.'+s.length};
+async function toJpeg(blob){const bm=await createImageBitmap(blob);const c=document.createElement('canvas');c.width=bm.width;c.height=bm.height;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bm,0,0);return new Promise(r=>c.toBlob(r,'image/jpeg',.9))}
+
+/* ============ 원고 docx ============ */
+const DOCX='application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+async function buildDocx(p){const D=await loadDocx();const {Document,Paragraph,TextRun,Packer,ShadingType,AlignmentType,BorderStyle}=D;const b=p.blog;
+ const runs=(t,o={})=>t.split(/(\*\*.+?\*\*)/g).filter(Boolean).map(s=>/^\*\*.+\*\*$/.test(s)?new TextRun({...o,text:s.slice(2,-2),bold:true,size:24,shading:{type:ShadingType.CLEAR,fill:'CFE0DB',color:'auto'}}):new TextRun({...o,text:s}));
+ const P_=(children,o={})=>new Paragraph({alignment:AlignmentType.CENTER,spacing:{after:60,line:340},...o,children});
+ const out=[
+  new Paragraph({children:[new TextRun({text:b.title||p.topic,bold:true,size:32})],spacing:{after:120}}),
+  new Paragraph({children:[new TextRun({text:`작성일 ${today()} · 법령 기준일 ${p.basis||basisNow()}${p.keywords.main?' · 메인 키워드 '+p.keywords.main:''}`,size:18,color:'777777'})],spacing:{after:240}})];
+ (b.body||'').split('\n').forEach(l=>{const t=l.trim();
+  if(!t)out.push(P_([]));
+  else if(t.startsWith('## '))out.push(new Paragraph({spacing:{before:240,after:120},border:{left:{style:BorderStyle.SINGLE,size:24,color:'000000',space:8}},children:[new TextRun({text:t.slice(3).replace(/\*\*/g,''),bold:true,size:28})]}));
+  else if(t.startsWith('> '))out.push(P_(runs(t.slice(2),{size:24,italics:true}),{spacing:{before:160,after:160}}));
+  else if(/^\[(이미지|첨부파일|안내사항|출처)/.test(t))out.push(P_([new TextRun({text:t,size:20,color:'888888'})]));
+  else out.push(P_(runs(t)))});
+ if(b.tags)out.push(P_([]),new Paragraph({children:[new TextRun({text:b.tags,size:20,color:'667A91'})]}));
+ const doc=new Document({creator:SET.name,title:b.title||p.topic,styles:{default:{document:{run:{font:'맑은 고딕',size:22}}}},sections:[{children:out}]});
+ return Packer.toBlob(doc)}
+
+/* ============ 구글 드라이브 저장 (Claude 커넥터) ============ */
+const DRV='Google Drive',FOLDER_MIME='application/vnd.google-apps.folder';
+const qs_=s=>String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+function folderName(p){const k=(p.keywords.main||p.topic||'글').replace(/[\\/:*?"<>|#%]/g,'').trim().replace(/\s+/g,'_').slice(0,30)||'글';return `${today()}_${k}`}
+function driveItems(p,what){const has=w=>what==='all'||what===w||(Array.isArray(what)&&what.includes(w));const out=[],b=p.blog,I=p.insta,T=p.threads;
+ if(has('blog')&&b.body.trim())out.push({name:'00_원고.docx',key:hashStr(JSON.stringify([b.title,b.body,b.tags,p.basis,p.keywords.main])),make:async()=>({blob:await buildDocx(p),mime:DOCX})});
+ const chk=[b.check&&'[블로그]\n'+b.check,T.check&&'[스레드]\n'+T.check].filter(Boolean).join('\n\n');
+ if(has('check')&&chk.trim())out.push({name:'00_검토체크리스트.txt',key:hashStr(chk),make:async()=>({text:`${b.title||p.topic}\n법령 기준일 ${p.basis}\n\n${chk}`})});
+ const th=I.thumb;if(has('thumb')&&th.title)out.push({name:'01_썸네일.png',key:hashStr(JSON.stringify([th,p.basis,SET.name])),make:async()=>{await ensureFonts(th.tag+th.title+th.sub+SET.name+'LINKING YOUR NEEDS 현행 법령 기준0123456789.');const c=document.createElement('canvas');await renderThumb(c,th,p.basis);return {blob:await toBlob(c),mime:'image/png'}}});
+ if(has('cards'))I.slides.forEach((s,i)=>out.push({name:`카드_${pad2(i+1)}.png`,key:hashStr(JSON.stringify([s,I.tpl,I.ratio,p.basis,I.slides.length,SET.name,SET.handle,SET.disclaimer])),make:async()=>{await ensureFonts(s.title+s.body+(s.points||[]).join('')+s.tag+SET.name+SET.handle+SET.disclaimer+'기준0123456789./');const c=document.createElement('canvas');await renderSlide(c,s,deckOf(p),i,I.slides.length,1);return {blob:await toBlob(c),mime:'image/png'}}}));
+ const posts=T.posts.filter(x=>x.trim());
+ if(has('threads')&&posts.length){const txt=posts.map((x,i)=>`[글 ${i+1}/${posts.length}]\n${x}`).join('\n\n')+(T.hooks.length?`\n\n[첫 줄 후보]\n${T.hooks.join('\n')}`:'');out.push({name:'02_스레드.txt',key:hashStr(txt),make:async()=>({text:txt})})}
+ if(has('caption')&&(I.caption||I.tags)){const txt=`${I.caption}\n\n${I.tags}`.trim();out.push({name:'03_인스타_캡션.txt',key:hashStr(txt),make:async()=>({text:txt})})}
+ if(has('reels')&&I.reels.script){const txt=`[대본] 시간 | 화면 자막 | 내레이션 | 화면 구성\n${I.reels.script}\n\n[캡션]\n${I.reels.caption}`;out.push({name:'04_릴스_대본.txt',key:hashStr(txt),make:async()=>({text:txt})})}
+ return out}
+const Drive={mcp:null,fileArgs:false,status:'',note:'',busy:false,
+ async init(){if(!window.claude?.use)return;try{this.mcp=await claude.use('mcp')}catch{this.mcp=null}
+  if(this.mcp){try{const l=await this.mcp.listTools();this.fileArgs=!!l.fileArgs;const s=(l.servers||[]).find(x=>x.server===DRV);this.status=s?(s.tools?.length?s.authStatus:'pending'):'missing'}
+   catch(e){if(e?.code==='held_export'){this.mcp=null;this.note=e.message||''}}}
+  drvRender();if((location.hash||'').startsWith('#settings'))viewSettings()},
+ async call(tool,input){const r=await this.mcp.callTool(DRV,tool,input);LS.set('lyn.driveUsed',1);return r.payload},
+ msg(e){const c=e?.code;return ({
+  no_parent:'설정에서 드라이브 상위 폴더 ID를 넣어주세요.',
+  needs_reauth:'Google Drive 연결이 만료됐어요. claude.ai 설정 → 커넥터에서 Google Drive를 다시 연결해 주세요.',
+  server_not_connected:'Google Drive 커넥터가 연결돼 있지 않아요. claude.ai 설정 → 커넥터에서 Google Drive를 추가해 주세요.',
+  selection_required:'Google Drive 커넥터가 여러 개예요. 뜨는 창에서 쓸 것을 하나 골라주세요.',
+  server_not_found:'Google Drive 커넥터를 찾지 못했어요. claude.ai 설정 → 커넥터를 확인해 주세요.',
+  approval_required:'드라이브 저장을 허락해야 해요. 버튼을 다시 누르면 허락 창이 떠요.',
+  not_in_manifest:'이 페이지의 드라이브 사용이 꺼져 있어요. 다시 누르거나 페이지 권한에서 Google Drive를 켜주세요.',
+  blocked_by_policy:'이 계정에서는 드라이브 저장을 쓸 수 없어요.',
+  held_export:e?.message||'이 화면에서는 드라이브를 쓸 수 없어요.',
+  not_granted:'이 화면에서는 드라이브를 쓸 수 없어요.',capability_disabled:'이 화면에서는 드라이브를 쓸 수 없어요.',
+  tool_error:'드라이브가 저장을 거절했어요. '+String(e?.message||'').slice(0,140),
+  server_unavailable:'드라이브 응답이 늦어요. 저장됐을 수도 있으니 폴더를 확인한 뒤 다시 눌러주세요.',
+  upstream_error:'드라이브 응답이 확실하지 않아요. 저장됐을 수도 있으니 폴더를 확인한 뒤 다시 눌러주세요.',
+  response_too_large:'저장됐을 수도 있어요. 드라이브 폴더를 확인해 주세요.'})[c]||('드라이브 저장 실패: '+(e?.message||e))},
+ async folder(p){const d=p.drive;if(d.folderId)return d.folderId;
+  const parent=(SET.driveFolder||'').trim();if(!parent)throw {code:'no_parent'};
+  const name=d.folderName||folderName(p);let f=null;
+  try{const r=await this.call('search_files',{query:`parentId = '${qs_(parent)}' and title = '${qs_(name)}' and mimeType = '${FOLDER_MIME}' and trashed = false`,excludeContentSnippets:true,pageSize:5});f=r?.files?.[0]||null}
+  catch(e){if(!['server_unavailable','upstream_error','tool_error'].includes(e?.code))throw e}
+  if(!f)f=await this.call('create_file',{title:name,parentId:parent,contentMimeType:FOLDER_MIME});
+  if(!f?.id)throw new Error('폴더를 만들지 못했어요');
+  Object.assign(d,{folderId:f.id,folderName:name,folderUrl:/^https:\/\//.test(f.viewUrl||'')?f.viewUrl:`https://drive.google.com/drive/folders/${encodeURIComponent(f.id)}`});Store.save(p);return f.id},
+ async put(fid,title,c){const base={title,parentId:fid,disableConversionToGoogleType:true};
+  if(c.text!=null)return this.call('create_file',{...base,contentMimeType:'text/plain',textContent:c.text});
+  if(this.fileArgs&&c.mime==='image/png'){try{return await this.call('create_file',{...base,contentMimeType:c.mime,base64Content:{$file:{data:c.blob,name:'image.png',type:c.mime}}})}
+   catch(e){if(!['bad_request','capability_disabled','transform_error'].includes(e?.code))throw e;this.fileArgs=false}}
+  let blob=c.blob,mime=c.mime;if(mime==='image/png'&&blob.size>700000){blob=await toJpeg(blob);mime='image/jpeg';base.title=title.replace(/\.png$/,'.jpg')}
+  return this.call('create_file',{...base,contentMimeType:mime,base64Content:await b64(blob)})},
+ async save(p,what='all',{auto=false}={}){
+  if(!this.mcp){if(!auto)toast('드라이브 저장은 Claude 안에서 열었을 때만 돼요',3500);return}
+  if(auto&&!SET.driveAuto)return;
+  if(this.busy){if(!auto)toast('드라이브에 저장하는 중이에요');return}
+  p.drive=p.drive||{};const d=p.drive;d.saved=d.saved||{};
+  const todo=driveItems(p,what).filter(it=>d.saved[it.name]?.hash!==it.key);
+  if(!todo.length){if(!auto)toast(driveItems(p,what).length?'드라이브에 이미 최신본이 있어요':'드라이브에 올릴 내용이 아직 없어요');return}
+  this.busy=true;let n=0;drvRender('드라이브 폴더 확인 중…');
+  try{const fid=await this.folder(p);
+   for(const it of todo){drvRender(`드라이브 저장 중 ${n+1}/${todo.length} · ${it.name}`);
+    const prev=d.saved[it.name],ver=prev?prev.n+1:1,title=ver>1?it.name.replace(/(\.[^.]+)$/,`_v${ver}$1`):it.name;
+    const r=await this.put(fid,title,await it.make());
+    d.saved[it.name]={n:ver,hash:it.key,file:r?.title||title,url:/^https:\/\//.test(r?.viewUrl||'')?r.viewUrl:'',at:Date.now()};n++;Store.save(p,false)}
+   d.lastAt=Date.now();d.err='';Store.save(p);toast(`드라이브 ‘${d.folderName}’에 ${n}개 저장했어요`,3000)}
+  catch(e){d.err=this.msg(e);Store.save(p);toast((n?`${n}개 저장 후 멈췄어요. `:'')+d.err,6000)}
+  finally{this.busy=false;drvRender();if(cur===p&&p.tab==='publish')stPublish()}},
+ auto(p,what){return this.save(p,what,{auto:true})}
+};
+function drvRender(msg){const box=$('#drvBox'),line=$('#drvLine');if(!box||!cur)return;const p=cur,d=p.drive||{};
+ if(!Drive.mcp){box.innerHTML='';line.innerHTML='';return}
+ box.innerHTML=`<button class="sm" id="pDrive" ${Drive.busy?'disabled':''}>${Drive.busy?'저장 중…':'☁ 드라이브 저장'}</button>`;
+ const cnt=Object.keys(d.saved||{}).length;
+ line.innerHTML=msg?`<span class="busy on" style="display:inline-flex;margin:0"><i></i><i></i><i></i><span>${esc(msg)}</span></span>`
+  :d.folderId?`📁 <a href="${esc(d.folderUrl)}" target="_blank" rel="noopener">${esc(d.folderName)}</a> · 파일 ${cnt}개${d.lastAt?' · 마지막 저장 '+new Date(d.lastAt).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):''}${d.err?` · <span class="err">${esc(d.err)}</span>`:''}`
+  :`☁ 드라이브 자동 저장 ${SET.driveAuto?'켜짐':'꺼짐'} — 처음 저장할 때 ‘린세무사 블로그’ 아래에 <b>${esc(folderName(p))}</b> 폴더를 만들어요${d.err?` · <span class="err">${esc(d.err)}</span>`:''}`;
+ $('#pDrive').onclick=()=>Drive.save(p,'all')}
 
 /* ============ 라우팅 ============ */
 let cur=null; // 열린 프로젝트
@@ -517,6 +662,12 @@ function viewHome(){
    ${soon.length?`<div class="startbox" style="padding:8px 12px;font-size:13px">${soon.map(x=>`<div><a href="#p-${esc(x.p.id)}">⏰ ${esc(x.date.slice(5).replace('-','/'))} ${esc(x.n)} · ${esc(x.p.topic)}</a></div>`).join('')}</div>`:''}
   </div></div></div></div>
  <div class="stages">${STAGES.map(([k,n,ic,d],i)=>`<div class="stage"><div>${esc(n)}</div><div class="ic">${icon(ic)}</div><small>${esc(d)}</small><span class="lv">STAGE ${i+1}</span></div>`).join('')}</div>
+ <section class="px" id="tpSec"><div class="sec-h"><h2>${icon('key')} 뭐 쓰지? 주제 추천</h2><span class="hint g">${new Date().getMonth()+1}월 시즌</span></div>
+  <div class="season" aria-label="이번 달 시즌 키워드">${SEASON[new Date().getMonth()+1].map(x=>`<button class="sm ghost" data-season="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+  <div class="row"><input id="tpFocus" class="grow" placeholder="관심 분야나 최근 상담 키워드 (선택) 예) 아이 증여, 연말 양도" aria-label="추천 방향" value="${esc(TP.get().focus||'')}"><select id="tpN" style="width:auto" aria-label="추천 개수">${[6,8,10].map(n=>`<option ${n===8?'selected':''}>${n}</option>`).join('')}</select><button class="go" id="tpGo">✦ 주제 추천 받기</button></div>
+  ${AI.canSearch()?`<label class="row hint" style="gap:6px"><input type="checkbox" id="tpSearch" style="width:auto;min-height:auto" checked> 웹 검색으로 최근 세법·보도자료 반영 (느려요)</label>`:''}
+  ${busyBox('tpBusy')}
+  <div id="tpList"></div></section>
  <section><div class="sec-h"><h2>${icon('save')} 내 글 <span class="muted" style="font-size:13px">${list.length}개</span></h2>
   <div class="row"><input id="q" placeholder="글 검색" style="width:200px" aria-label="글 검색"><select id="flt" aria-label="상태 거르기" style="width:auto"><option value="">전체</option><option value="todo">발행 전</option><option value="done">모두 발행</option></select></div></div>
   <div class="cards" id="plist"></div></section>`;
@@ -532,6 +683,25 @@ function viewHome(){
    <div class="bar"><i style="width:${pr}%"></i></div></article>`}).join(''):`<div class="px empty"><p class="g">아직 글이 없어요.</p><p class="hint">위 칸에 주제를 적고 시작하기를 눌러보세요.</p></div>`;
   $$('.pcard').forEach(c=>{const go=()=>location.hash='p-'+c.dataset.id;c.onclick=go;c.onkeydown=e=>{if(e.key==='Enter')go()}})};
  $('#q').oninput=draw;$('#flt').onchange=draw;draw();
+ $$('[data-season]').forEach(b=>b.onclick=()=>{const i=$('#topicIn');i.value=b.dataset.season;i.focus();i.scrollIntoView({block:'center',behavior:'smooth'})});
+ const tpDraw=()=>{const v=TP.get(),used=new Set(v.used||[]);const box=$('#tpList');if(!box)return;
+  if(!v.items.length){box.innerHTML=`<p class="hint">시즌 키워드를 누르면 위 시작 칸에 들어가요. ‘주제 추천 받기’를 누르면 이번 달 일정과 이미 쓴 글${Drive.mcp?'·드라이브 폴더':''}을 보고 겹치지 않는 주제를 골라드려요.</p>`;return}
+  box.innerHTML=`<p class="hint">${new Date(v.at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})} 추천${v.focus?' · '+esc(v.focus):''} · 누르면 기획 칸이 채워진 글이 바로 만들어져요</p>
+  <div class="cards">${v.items.map((t,i)=>`<article class="px pcard tp ${used.has(t.topic)?'used':''}">
+   <div class="row"><span class="badge">${esc(t.category||'')}</span>${t.status&&t.status!=='확정'?`<span class="badge b-draft">${esc(t.status)}</span>`:''}${t.when?`<span class="badge">${esc(t.when)}</span>`:''}${used.has(t.topic)?'<span class="badge b-done">시작함</span>':''}</div>
+   <h3>${esc(t.topic)}</h3>${t.why?`<p class="hint">${esc(t.why)}</p>`:''}
+   ${t.keyword?`<div><span class="chip main">${esc(t.keyword)}</span></div>`:''}
+   ${t.hook?`<p>💬 ${esc(t.hook)}</p>`:''}
+   <div class="row"><button class="sm go" data-tpgo="${i}">이 주제로 시작 →</button><button class="sm ghost" data-tpx="${i}">숨기기</button></div></article>`).join('')}</div>${srcList(v.sources)}`;
+  $$('[data-tpgo]',box).forEach(b=>b.onclick=()=>startFromTopic(TP.get().items[+b.dataset.tpgo]));
+  $$('[data-tpx]',box).forEach(b=>b.onclick=()=>{const w=TP.get();w.items.splice(+b.dataset.tpx,1);TP.set(w);tpDraw()})};
+ tpDraw();
+ $('#tpGo').onclick=async()=>{const focus=$('#tpFocus').value.trim(),n=+$('#tpN').value;const btn=$('#tpGo');btn.disabled=true;
+  try{const done=await doneTopics();const r=await run('tpBusy',P.topics(focus,done,n),{search:!!$('#tpSearch')?.checked,tier:'default'});if(!r)return;
+   const j=pickJSON(r.text);const items=(j.topics||[]).filter(t=>t&&t.topic).map(t=>({topic:String(t.topic),category:String(t.category||''),why:String(t.why||''),when:String(t.when||''),keyword:String(t.keyword||''),issues:Array.isArray(t.issues)?t.issues.map(String):[],hook:String(t.hook||''),status:String(t.status||''),series:String(t.series||'')}));
+   if(!items.length)throw new Error('추천 결과를 읽지 못했어요');
+   TP.set({at:Date.now(),items,sources:r.sources||[],focus,used:TP.get().used||[]});tpDraw();toast(`주제 ${items.length}개를 추천했어요`)}
+  catch(e){toast(e.message||'추천에 실패했어요',3500)}finally{if($('#tpGo'))$('#tpGo').disabled=false}};
 }
 
 /* 도트 마을 그림 (화면 비율에 맞춰 1칸=정사각 픽셀) */
@@ -581,12 +751,12 @@ function viewProject(){const p=cur;
  const d=stageDone(p);
  $('#app').innerHTML=`
  <section class="px"><div class="spread"><h2 style="font-family:Pretendard;font-size:22px">${icon('save')} <span id="pTitle"></span></h2>
-  <div class="row"><a class="btn sm ghost" href="#home">← 작업실</a><button class="sm ghost" id="pExport">백업 복사</button><button class="sm bad" id="pDel">이 글 삭제</button></div></div>
+  <div class="row"><a class="btn sm ghost" href="#home">← 작업실</a><span id="drvBox"></span><button class="sm ghost" id="pExport">백업 복사</button><button class="sm bad" id="pDel">이 글 삭제</button></div></div>
   <dl class="ptitle" style="margin-top:10px">
    <dt>주제</dt><dd><input id="pTopic" value="${esc(p.topic)}" aria-label="주제"></dd>
    <dt>키워드</dt><dd id="kwBox"></dd>
    <dt>기준 시점</dt><dd><input id="pBasis" value="${esc(p.basis)}" style="max-width:160px" aria-label="기준 시점"></dd>
-  </dl></section>
+  </dl><div id="drvLine" class="hint"></div></section>
  <div class="stages" role="tablist">${STAGES.map(([k,n,ic,ds],i)=>`<button class="stage ${d[k]?'done':''}" data-st="${k}" role="tab" ${p.tab===k?'aria-current="step" aria-selected="true"':'aria-selected="false"'}><div>${esc(n)}</div><div class="ic">${icon(ic)}</div><small>${esc(ds)}</small><span class="lv">${d[k]?'✓ 완료':'STAGE '+(i+1)}</span></button>`).join('')}</div>
  <div id="stage"></div>`;
  $('#pTitle').textContent=p.blog.title||p.topic||'제목 없음';
@@ -595,7 +765,7 @@ function viewProject(){const p=cur;
  $('#pDel').onclick=()=>{openDlg(`<h2>이 글을 지울까요?</h2><p>“${esc(p.topic)}” 작업이 모두 사라지고 되돌릴 수 없어요.</p><div class="row" style="justify-content:flex-end"><button class="ghost" id="dNo">아니요</button><button class="bad" id="dYes">지우기</button></div>`);$('#dNo').onclick=closeDlg;$('#dYes').onclick=async()=>{closeDlg();await Store.remove(p.id);location.hash='home';toast('지웠어요')}};
  $('#pExport').onclick=()=>copyText(JSON.stringify(p));
  $$('[data-st]').forEach(b=>b.onclick=()=>{p.tab=b.dataset.st;Store.save(p,false);viewProject();$('#stage').scrollIntoView({block:'start',behavior:'smooth'})});
- kwRender();
+ kwRender();drvRender();
  ({plan:stPlan,blog:stBlog,threads:stThreads,insta:stInsta,publish:stPublish})[p.tab]();
 }
 function kwRender(){const p=cur,b=$('#kwBox');if(!b)return;
@@ -706,9 +876,9 @@ function stBlog(){const p=cur,b=p.blog;
  $('#blGo').onclick=async()=>{const r=await run('blBusy',P.blog(p),{search:$('#blSearch')?.checked});if(!r)return;
   const s=sections(r.text);if(!s['본문']){b.body=r.text.trim()}else{b.body=s['본문'];b.titles=lines(s['제목후보']).slice(0,3);if(!b.title&&b.titles[0])b.title=b.titles[0];b.tags=(s['해시태그']||'').replace(/\n/g,' ').trim();b.check=s['체크리스트']||'';
    const th=(s['썸네일']||'').split('\n').map(x=>x.replace(/^\s*\d[.)]\s*|^[^:：]{1,6}[:：]\s*/,'').trim()).filter(Boolean);if(th.length>=2)p.insta.thumb={tag:th[0],title:th[1],sub:th[2]||''}}
-  b.sources=r.sources;if(p.publish.blog.state==='skip')p.publish.blog.state='draft';Store.save(p);viewProject();toast('초안을 채웠어요. 숫자와 [확인 필요]부터 봐주세요',3500)};
+  b.sources=r.sources;if(p.publish.blog.state==='skip')p.publish.blog.state='draft';Store.save(p);viewProject();toast('초안을 채웠어요. 숫자와 [확인 필요]부터 봐주세요',3500);Drive.auto(p,['blog','check','thumb'])};
  $('#blRev').onclick=async()=>{const ins=$('#blIns').value.trim();if(!ins){toast('고칠 점을 적어주세요');return}if(!b.body){toast('먼저 원고가 있어야 해요');return}
-  const r=await run('blBusy',P.revise(b.body,ins,'네이버 블로그'));if(!r)return;b.body=r.text.trim();Store.save(p);stBlog();toast('다듬었어요')};
+  const r=await run('blBusy',P.revise(b.body,ins,'네이버 블로그'));if(!r)return;b.body=r.text.trim();Store.save(p);stBlog();toast('다듬었어요');Drive.auto(p,['blog'])};
  $('#blCopyH').onclick=()=>copyHTML(naverHTML(b.body),plainBody(b.body),$('#nv'));
  $('#blCopyT').onclick=()=>copyText(`${b.title}\n\n${plainBody(b.body)}\n\n${b.tags}`);
  $('#blNext').onclick=()=>{p.tab='threads';Store.save(p);viewProject()};
@@ -756,7 +926,7 @@ function stThreads(){const p=cur,t=p.threads;
  $('#thGo').onclick=async()=>{const r=await run('thBusy',P.threads(p,t.type),{search:$('#thSearch')?.checked,tier:'default'});if(!r)return;
   const s=sections(r.text);const posts=Object.keys(s).filter(k=>/^글\s*\d+/.test(k)).sort((a,b)=>parseInt(a.replace(/\D/g,''))-parseInt(b.replace(/\D/g,''))).map(k=>s[k]).filter(Boolean);
   t.posts=posts.length?posts:[r.text.trim()];t.hooks=lines(s['첫줄후보']).slice(0,3);t.check=s['체크리스트']||'';
-  if(p.publish.threads.state==='skip')p.publish.threads.state='draft';Store.save(p);stThreads();toast('스레드 글을 채웠어요')};
+  if(p.publish.threads.state==='skip')p.publish.threads.state='draft';Store.save(p);stThreads();toast('스레드 글을 채웠어요');Drive.auto(p,['threads','check'])};
  $('#thRep').onclick=async()=>{const c=$('#thCmt').value.trim();if(!c){toast('댓글을 붙여넣어 주세요');return}
   const r=await run('rpBusy',P.reply(p,c),{tier:'default'});if(!r)return;const s=sections(r.text);
   t.replies=[['짧게',s['짧게']],['자세히',s['자세히']]].filter(x=>x[1]).map(([k,v])=>({k,v}));if(!t.replies.length)t.replies=[{k:'답글',v:r.text.trim()}];Store.save(p);stThreads()};
@@ -911,7 +1081,7 @@ function igCards(){const p=cur,I=p.insta;
  $('#cSaveAll').onclick=async e=>{const btn=e.currentTarget;btn.disabled=true;btn.textContent='만드는 중…';
   try{const Z=await loadZip();const z=new Z();for(let i=0;i<I.slides.length;i++){const c=document.createElement('canvas');await renderSlide(c,I.slides[i],deckOf(p),i,I.slides.length,1);z.file(fname(i),await toBlob(c))}
    if(I.caption||I.tags)z.file('캡션.txt',`${I.caption}\n\n${I.tags}`);
-   const blob=await z.generateAsync({type:'blob'});if(await saveFile(`${(p.keywords.main||p.topic||'카드뉴스').slice(0,20)}_카드뉴스.zip`,blob))toast('zip으로 저장했어요')}
+   const blob=await z.generateAsync({type:'blob'});if(await saveFile(`${(p.keywords.main||p.topic||'카드뉴스').slice(0,20)}_카드뉴스.zip`,blob)){toast('zip으로 저장했어요');Drive.auto(p,['cards','caption'])}}
   catch(err){toast(err.message||'저장 실패')}finally{btn.disabled=false;btn.textContent='모든 장 저장 (zip)'}};
 }
 function igThumb(){const p=cur,th=p.insta.thumb;if(!th.title)Object.assign(th,{tag:p.keywords.main||'',title:p.blog.title||p.topic,sub:''});
@@ -924,7 +1094,7 @@ function igThumb(){const p=cur,th=p.insta.thumb;if(!th.title)Object.assign(th,{t
  const cv=$('#tv');let rt;const redraw=async()=>{await ensureFonts(th.tag+th.title+th.sub+SET.name+'LINKING YOUR NEEDS 현행 법령 기준0123456789.');await renderThumb(cv,th,p.basis)};redraw();
  const up=(k,v)=>{th[k]=v;Store.save(p,false);clearTimeout(rt);rt=setTimeout(redraw,200)};
  $('#tTag').oninput=e=>up('tag',e.target.value);$('#tTitle').oninput=e=>up('title',e.target.value);$('#tSub').oninput=e=>up('sub',e.target.value);
- $('#tSave').onclick=async()=>{const c=document.createElement('canvas');await renderThumb(c,th,p.basis);if(await saveFile('01_썸네일.png',await toBlob(c)))toast('저장했어요')};
+ $('#tSave').onclick=async()=>{const c=document.createElement('canvas');await renderThumb(c,th,p.basis);if(await saveFile('01_썸네일.png',await toBlob(c))){toast('저장했어요');Drive.auto(p,'thumb')}};
 }
 function igReels(){const p=cur,R=p.insta.reels;
  const rows=(R.script||'').split('\n').filter(l=>l.includes('|')).map(l=>l.split('|').map(x=>x.trim()));
@@ -938,7 +1108,7 @@ function igReels(){const p=cur,R=p.insta.reels;
  $('#rCopy').onclick=()=>copyText(R.script);$('#rCopyC').onclick=()=>copyText(R.caption);
  $('#rPrompt').onclick=()=>copyText(P.reels(p));
  $('#r916').onclick=()=>{p.insta.ratio='9:16';p.insta.sub='cards';Store.save(p);stInsta()};
- $('#rGo').onclick=async()=>{const r=await run('rBusy',P.reels(p),{tier:'default'});if(!r)return;const s=sections(r.text);R.script=s['대본']||r.text.trim();R.caption=s['캡션']||'';if(p.publish.reels.state==='skip')p.publish.reels.state='draft';Store.save(p);igReels();toast('대본을 채웠어요')};
+ $('#rGo').onclick=async()=>{const r=await run('rBusy',P.reels(p),{tier:'default'});if(!r)return;const s=sections(r.text);R.script=s['대본']||r.text.trim();R.caption=s['캡션']||'';if(p.publish.reels.state==='skip')p.publish.reels.state='draft';Store.save(p);igReels();toast('대본을 채웠어요');Drive.auto(p,'reels')};
 }
 function igCaption(){const p=cur,I=p.insta;
  $('#ig').innerHTML=`<div class="grid2"><div><label class="k" for="cCap"><b>카드뉴스 캡션</b></label><textarea id="cCap" style="min-height:220px">${esc(I.caption)}</textarea>
@@ -963,8 +1133,16 @@ function stPublish(){const p=cur;
  <h3 style="margin-top:16px">마지막 점검</h3>
  <ul class="hint" id="chk"></ul>
  <p class="hint">네이버 블로그는 공식 글쓰기 API가 없어서 ‘서식 유지 복사 → 네이버 글쓰기에 붙여넣기 → 임시저장/예약’ 순서로 올려요. 스레드는 버튼으로 작성 화면까지 바로 열려요.</p>
+ </section>
+ <section class="px"><div class="sec-h"><h2>☁ 구글 드라이브</h2>${Drive.mcp?`<div class="row"><button class="go" id="dvAll" ${Drive.busy?'disabled':''}>지금 전부 저장</button>${p.drive?.folderId?`<a class="btn ghost" href="${esc(p.drive.folderUrl)}" target="_blank" rel="noopener">폴더 열기 ↗</a>`:''}</div>`:''}</div>
+  ${Drive.mcp?`<label class="row hint" style="gap:6px"><input type="checkbox" id="dvAuto" style="width:auto;min-height:auto" ${SET.driveAuto?'checked':''}> 자동 저장 — AI 초안·다듬기, 썸네일·카드 zip 저장, 발행 상태를 ‘준비 완료·예약·발행’으로 바꿀 때 바뀐 파일만 올려요</label>
+  <p class="hint">폴더: ‘린세무사 블로그’ 아래 <b>${esc(p.drive?.folderName||folderName(p))}</b> · 원고는 00_원고.docx, 고친 원고는 _v2, _v3으로 따로 올리고 원본은 지우지 않아요.</p>
+  ${Object.keys(p.drive?.saved||{}).length?`<div class="scroll"><table class="stack"><thead><tr><th>파일</th><th>버전</th><th>올린 때</th></tr></thead><tbody>${Object.entries(p.drive.saved).sort((a,b)=>a[0].localeCompare(b[0])).map(([k,v])=>`<tr><td>${v.url?`<a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(v.file||k)}</a>`:esc(v.file||k)}</td><td>${v.n>1?'v'+v.n:'원본'}</td><td>${new Date(v.at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}</td></tr>`).join('')}</tbody></table></div>
+  <div class="row"><button class="sm ghost" id="dvReset">드라이브 기록 지우기</button><span class="hint">폴더를 드라이브에서 지웠거나 옮겼다면 눌러주세요. 다음 저장 때 폴더를 다시 찾거나 만들어요.</span></div>`:'<p class="hint">아직 드라이브에 올린 파일이 없어요.</p>'}
+  ${p.drive?.err?`<p class="err">${esc(p.drive.err)}</p>`:''}`
+  :`<p class="hint">${esc(Drive.note||'드라이브 저장은 이 앱을 Claude 안에서 열었을 때 Google Drive 커넥터로 해요. 지금 화면에선 카드 zip·썸네일을 저장해서 직접 올려주세요.')}</p>`}
  </section>`;
- $$('[data-ps]').forEach(s=>s.onchange=e=>{p.publish[s.dataset.ps].state=e.target.value;Store.save(p);stPublish()});
+ $$('[data-ps]').forEach(s=>s.onchange=e=>{const v=e.target.value;p.publish[s.dataset.ps].state=v;Store.save(p);stPublish();if(['ready','sched','done'].includes(v))Drive.auto(p,'all')});
  $$('[data-pd]').forEach(s=>s.onchange=e=>{p.publish[s.dataset.pd].date=e.target.value;Store.save(p)});
  $$('[data-pu]').forEach(s=>s.onchange=e=>{p.publish[s.dataset.pu].url=e.target.value.trim();Store.save(p);stPublish()});
  const b=p.blog.body,c=[
@@ -973,8 +1151,12 @@ function stPublish(){const p=cur;
   [/\[안내사항/.test(b),'블로그 맨 아래 안내사항 이미지 자리가 있나요?'],
   [p.threads.posts.every(x=>x.length<=500),'스레드 글이 모두 500자 이내인가요?'],
   [p.insta.slides.length>0||p.publish.insta.state==='skip','카드뉴스를 만들었나요?'],
-  [!!p.basis,'기준 시점을 적었나요? ('+(p.basis||'없음')+')']];
+  [!!p.basis,'기준 시점을 적었나요? ('+(p.basis||'없음')+')'],
+  ...(Drive.mcp?[[!!p.drive?.lastAt&&!driveItems(p,'all').some(it=>p.drive.saved?.[it.name]?.hash!==it.key),'드라이브에 최신본이 올라갔나요?']]:[])];
  $('#chk').innerHTML=c.map(([ok,t])=>`<li>${ok?'✅':'⬜'} ${esc(t)}</li>`).join('');
+ if($('#dvAll'))$('#dvAll').onclick=()=>Drive.save(p,'all');
+ if($('#dvAuto'))$('#dvAuto').onchange=e=>{SET.driveAuto=e.target.checked;Store.saveSettings();drvRender();toast(SET.driveAuto?'자동 저장을 켰어요':'자동 저장을 껐어요')};
+ if($('#dvReset'))$('#dvReset').onclick=()=>{openDlg(`<h2>드라이브 기록을 지울까요?</h2><p>드라이브에 있는 파일은 그대로 두고, 이 앱이 기억하는 폴더·버전 기록만 지워요. 다음 저장 때 폴더를 다시 찾거나 새로 만들고, 파일은 처음 이름으로 올라가요.</p><div class="row" style="justify-content:flex-end"><button class="ghost" id="dNo">아니요</button><button class="bad" id="dYes">기록 지우기</button></div>`);$('#dNo').onclick=closeDlg;$('#dYes').onclick=()=>{closeDlg();p.drive={};Store.save(p);stPublish();drvRender()}};
 }
 
 /* ============ 달력 ============ */
@@ -1016,6 +1198,15 @@ function viewSettings(){const m=AI.mode();
   <label class="k" for="bDisc">카드 안내 문구</label><input id="bDisc" value="${esc(SET.disclaimer)}">
   <div class="row" style="margin-top:10px"><button class="go" id="bSave">브랜드 저장</button><button class="ghost" id="bReset">처음 값으로</button></div>
  </section>
+ <section class="px"><h2>☁ 구글 드라이브 자동 저장</h2>
+  <p>지금: <b>${Drive.mcp?({connected:'Google Drive 연결됨',needs_reauth:'다시 연결 필요',missing:'커넥터 없음',pending:'커넥터 선택·연결 대기'}[Drive.status]||'처음 저장할 때 허락을 물어봐요'):'쓸 수 없음'}</b></p>
+  ${Drive.mcp?`<p class="hint">글마다 ‘상위 폴더 / YYYY-MM-DD_핵심키워드’ 폴더를 만들고 00_원고.docx, 01_썸네일.png, 카드 PNG, 스레드·캡션·릴스 대본(txt)을 올려요. 내용이 바뀐 파일만 _v2, _v3으로 새로 올리고 원본은 지우지 않아요.</p>
+  ${Drive.status==='needs_reauth'?'<p class="err">claude.ai 설정 → 커넥터에서 Google Drive를 다시 연결해 주세요.</p>':''}${Drive.status==='missing'?'<p class="err">claude.ai 설정 → 커넥터에서 Google Drive를 추가해 주세요.</p>':''}
+  <label class="k" for="dvFolder">상위 폴더 ID <span class="hint">(드라이브 폴더 주소의 /folders/ 뒤 부분)</span></label><input id="dvFolder" value="${esc(SET.driveFolder||'')}" placeholder="1Wlathvpl7TCWrCTOcokzZnqfHbl4Ylhq">
+  <label class="row" style="margin-top:10px;gap:8px"><input type="checkbox" id="dvAuto2" style="width:auto;min-height:auto" ${SET.driveAuto?'checked':''}> 자동 저장 켜기</label>
+  <div class="row" style="margin-top:10px"><button class="go" id="dvSave">저장</button></div>`
+  :`<p class="hint">${esc(Drive.note||'드라이브 저장은 이 앱을 Claude 안에서(아티팩트로) 열었을 때만 돼요. Claude의 Google Drive 커넥터를 써서 키 없이 내 드라이브에 바로 올려요.')}</p>`}
+ </section>
  <section class="px"><h2>${icon('save')} 백업</h2>
   <p class="hint">글 ${Store.list().length}개. ${Store.col?'Claude 계정에도 저장되고 있어요(나만 볼 수 있음). 카드 사진은 이 기기에만 있어요.':'이 브라우저에 저장돼요. 브라우저 데이터를 지우면 사라지니 가끔 백업해 두세요.'}</p>
   <div class="row"><button id="xCopy">전체 백업 복사</button><button id="xFile">백업 파일 저장</button></div>
@@ -1026,6 +1217,7 @@ function viewSettings(){const m=AI.mode();
  else $('#sAiSave').onclick=()=>{AIS.mode=$('#sManual').checked?'manual':'auto';saveAIS();chip();viewSettings();toast('저장했어요')};
  $('#bSave').onclick=()=>{Object.assign(SET,{name:$('#bName').value.trim(),fullName:$('#bFull').value.trim(),handle:$('#bHandle').value.trim(),blogId:$('#bBlog').value.trim(),concept:$('#bConcept').value.trim(),greeting:$('#bGreet').value,disclaimer:$('#bDisc').value.trim()});Store.saveSettings();toast('저장했어요')};
  $('#bReset').onclick=()=>{SET=Object.assign({},DEF_SET);Store.saveSettings();viewSettings()};
+ if($('#dvSave'))$('#dvSave').onclick=()=>{let v=$('#dvFolder').value.trim();const m=v.match(/folders\/([\w-]+)/);if(m)v=m[1];if(v&&!/^[\w-]{10,}$/.test(v)){toast('폴더 ID 형식이 아니에요');return}SET.driveFolder=v;SET.driveAuto=$('#dvAuto2').checked;Store.saveSettings();viewSettings();toast('저장했어요')};
  const dump=()=>JSON.stringify({app:'lynstudio',v:1,settings:SET,projects:Store.list()});
  $('#xCopy').onclick=()=>copyText(dump());
  $('#xFile').onclick=async()=>{if(await saveFile(`린스튜디오_백업_${today()}.json`,new Blob([dump()],{type:'application/json'})))toast('저장했어요')};
@@ -1037,6 +1229,7 @@ function viewSettings(){const m=AI.mode();
 /* ============ 시작 ============ */
 route();chip();
 AI.init().then(()=>{if(location.hash.startsWith('#settings'))viewSettings()});
+Drive.init();
 Store.connect();
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>{if(!cur&&(location.hash||'#home')==='#home')drawScene()});
 new MutationObserver(()=>{if(!cur&&(location.hash||'#home')==='#home')drawScene()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
