@@ -1,0 +1,5 @@
+openpyxl>=3.1
+# hometax-py 가 쓰는 패키지 (hometax-py 의 requirements.txt 와 같음)
+requests>=2.31.0
+cryptography>=41.0.0
+pypdf>=4.0.0
