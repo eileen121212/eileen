@@ -23,3 +23,16 @@ python3 reels/make_reel.py 원본.mp4 --bgm bgm.mp3
 자막 스타일: 프리텐다드 ExtraBold 76px, 흰 글씨 + 딥네이비(#192C40) 테두리, 화면 아래 1/4 지점, 한 줄 14자·최대 2줄, 나타날 때 살짝 커지는 효과.
 
 필요한 것(클라우드 기본 환경의 설정 스크립트가 설치): ffmpeg, faster-whisper, Pretendard 폰트, 네트워크 허용 huggingface.co · us.aws.cdn.hf.co, 환경 변수 HF_HUB_DISABLE_XET=1.
+
+## 1인 2역 대화형 (두 번 찍어서 번갈아 붙이기)
+
+역할마다 따로 찍은 영상 두 개를 대사 단위로 잘라 A, B, A, B 순서로 붙여요. 대사 사이에는 2초씩 쉬어 주세요.
+
+```
+python3 reels/cut_dialogue.py 엄마.mp4 세무사.mp4 --out 합본.mp4
+python3 reels/make_reel.py 합본.mp4
+```
+
+- 순서가 다르면 `--order ABAB…`로 지정
+- 잘못 잘리면 `--a-cuts "0.5-3.2,6.0-8.1"`처럼 초 단위로 직접 지정하거나 `--min-silence` 조정
+- 찾은 대사 수가 순서와 안 맞으면 멈추고 구간 목록을 보여줘요
