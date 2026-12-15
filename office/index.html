@@ -128,13 +128,13 @@ const R=[
  {id:'study',n:'공부·취미',f:5,c:2,p:1,d:'책, 강의, 배우고 싶은 것'},
  {id:'ceo',n:'대표실',f:4,c:0,d:'큰 결정, 이번 주 우선순위'},
  {id:'consult',n:'상담실',f:4,c:1,d:'상담 예약, 상담 후 정리'},
- {id:'research',n:'리서치실',f:4,c:2,d:'세법 개정, 판례, 예규 확인'},
+ {id:'research',n:'기획실',f:4,c:2,d:'주제 브리프, 세법 개정·판례 확인, 콘텐츠 현황표'},
  {id:'transfer',n:'양도·상속팀',f:3,c:0,d:'양도세, 상속·증여세 건'},
  {id:'filing',n:'세무신고팀',f:3,c:1,d:'신고 기한, 서류 준비'},
  {id:'client',n:'고객관리팀',f:3,c:2,d:'고객 연락, 후속 안내, 후기'},
- {id:'blog',n:'블로그팀',f:2,c:0,d:'블로그 글 기획, 작성, 발행'},
- {id:'threads',n:'스레드팀',f:2,c:1,d:'스레드 글, 댓글, 4컷 만화'},
- {id:'video',n:'영상팀',f:2,c:2,d:'쇼츠·릴스 기획, 촬영, 편집'},
+ {id:'blog',n:'블로그팀',f:2,c:0,d:'네이버 블로그 글 작성, 썸네일, 발행'},
+ {id:'threads',n:'스레드팀',f:2,c:1,d:'@lyn__tax 스레드 글, 댓글, 4컷 만화'},
+ {id:'video',n:'인스타팀',f:2,c:2,d:'@cta_lyn 릴스·카드뉴스, 캡션'},
  {id:'finance',n:'재무·회계팀',f:1,c:0,d:'사무실 매출, 비용, 정산'},
  {id:'money',n:'개인 돈관리',f:1,c:2,p:1,d:'가계부, 저축, 투자, 보험'}
 ];
@@ -167,7 +167,7 @@ function me(cx,bot,h,k){if(meImg){const y=bot-h/2;return `<g><clipPath id="mc${c
  const r=k==='me1'?208/220:264/220;return `<image href="${k}.png" x="${cx-h*r/2}" y="${bot-h}" width="${h*r}" height="${h}"/>`}
 const WK={consult:['w_coffee',130],research:['w_lens',131],transfer:['w_books',126],filing:['w_clip',95],client:['w_phone',115],blog:['w_laptop',149],threads:['w_film',123,1],video:['w_film',123],finance:['w_calc',127]};
 const MV={consult:'sway',research:'walk',transfer:'walk',filing:'walk2',client:'nod',blog:'type',threads:'type',video:'walk2',finance:'type'};
-const SAY={consult:'상담 준비 끝!',research:'개정됐나…?',transfer:'자료 찾는 중',filing:'기한 체크!',client:'네, 고객님~',blog:'오늘 뭐 쓰지?',threads:'댓글 달자',video:'촬영 중!',finance:'계산 중…',ceo:'오늘도 화이팅!',health:'스트레칭!',family:'주말 약속~',study:'한 장만 더',money:'저축 완료'};
+const SAY={consult:'상담 준비 끝!',research:'브리프 쓰는 중',transfer:'자료 찾는 중',filing:'기한 체크!',client:'네, 고객님~',blog:'오늘 뭐 쓰지?',threads:'댓글 달자',video:'릴스 편집 중!',finance:'계산 중…',ceo:'오늘도 화이팅!',health:'스트레칭!',family:'주말 약속~',study:'한 장만 더',money:'저축 완료'};
 let bi=0;
 function bubble(r,cx,top,right){const t=Object.values(tasks).filter(o=>o.room===r.id&&!o.done).sort((p,q)=>p.ts-q.ts)[0];let txt=t?t.text:SAY[r.id]||'';if(!txt)return '';if(txt.length>8)txt=txt.slice(0,7)+'…';const w=Math.max(50,txt.length*11+16);bi++;
  const x0=right?cx+16:cx-16-w,tx=right?cx+16:cx-16;
