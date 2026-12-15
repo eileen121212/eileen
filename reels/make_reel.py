@@ -11,7 +11,7 @@
 '린세무사 콘텐츠 운영 지침'(공통 규칙 · ③ 인스타)에 맞춘 기본값
 - 자막은 크게, 인스타 그리드(4:5, 세로 285~1635px)에 잘리지 않는 위치
 - 하단 문구: 린세무사 @cta_lyn · 기준 시점 · 일반 정보/개별 상황 안내
-- 50초 넘으면 경고. 색은 딥 네이비 #192C40 테두리, 폰트 프리텐다드
+- 50초 넘으면 경고. 색은 딥 네이비 #192C40 테두리 (ASS는 BGR 순서라 &H00402C19), 폰트 프리텐다드
 """
 import argparse, datetime, os, re, subprocess, sys
 
@@ -118,8 +118,8 @@ WrapStyle: 2
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Cap,Pretendard ExtraBold,76,&H00FFFFFF,&H00FFFFFF,&H00192C40,&H80000000,0,0,0,0,100,100,0,0,1,7,0,2,80,80,560,1
-Style: Foot,Pretendard,32,&H00FFFFFF,&H00FFFFFF,&H00192C40,&H80000000,0,0,0,0,100,100,0,0,1,3,0,2,60,60,300,1
+Style: Cap,Pretendard ExtraBold,76,&H00FFFFFF,&H00FFFFFF,&H00402C19,&H80000000,0,0,0,0,100,100,0,0,1,7,0,2,80,80,560,1
+Style: Foot,Pretendard,32,&H00FFFFFF,&H00FFFFFF,&H00402C19,&H80000000,0,0,0,0,100,100,0,0,1,3,0,2,60,60,300,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
