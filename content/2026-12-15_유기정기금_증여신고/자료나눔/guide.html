@@ -1,0 +1,154 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><style>
+@page{size:A4;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Pretendard,sans-serif;color:#192C40;word-break:keep-all;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pg{width:210mm;height:297mm;padding:18mm 17mm 16mm;position:relative;background:#F6F7F9;page-break-after:always;overflow:hidden}
+.ft{position:absolute;left:17mm;right:17mm;bottom:9mm;font-size:8.5pt;color:#667A91;display:flex;justify-content:space-between;border-top:1px solid #DCE3EA;padding-top:2.5mm}
+h1{font-size:30pt;font-weight:800;line-height:1.25}
+h2{font-size:19pt;font-weight:800;margin-bottom:5mm}
+h2 .n{display:inline-block;background:#192C40;color:#fff;border-radius:6px;padding:0 9px;margin-right:8px;font-size:15pt}
+p,li{font-size:11.5pt;line-height:1.65}
+.lead{font-size:12.5pt;color:#667A91;margin:2mm 0 7mm}
+.box{background:#fff;border:1px solid #DCE3EA;border-radius:12px;padding:5mm 6mm;margin-bottom:5mm}
+.mint{background:#9DBBB3;color:#192C40}
+.navy{background:#192C40;color:#fff;border:none}
+.navy p,.navy li{color:#fff}
+.k{font-weight:800}
+.hl{background:linear-gradient(transparent 55%,#CFE0DB 55%);font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:11pt}
+th{background:#192C40;color:#fff;font-weight:700;padding:2.6mm 2mm}
+td{border-bottom:1px solid #DCE3EA;padding:2.4mm 2mm;text-align:center;background:#fff}
+tr.sum td{background:#CFE0DB;font-weight:800}
+ol.steps{list-style:none;counter-reset:s}
+ol.steps>li{counter-increment:s;position:relative;padding:3.2mm 0 3.2mm 14mm;border-bottom:1px dashed #DCE3EA}
+ol.steps>li:before{content:counter(s);position:absolute;left:0;top:3mm;width:9.5mm;height:9.5mm;border-radius:50%;background:#192C40;color:#fff;font-weight:800;text-align:center;line-height:9.5mm;font-size:12pt}
+.st{font-weight:800;font-size:12.5pt}
+.path{display:inline-block;background:#DCE3EA;border-radius:5px;padding:0 6px;font-weight:700;font-size:10.5pt}
+.small{font-size:9.5pt;color:#667A91;line-height:1.55}
+.chk li{list-style:none;padding-left:8mm;position:relative}
+.chk li:before{content:'';position:absolute;left:0;top:2.2mm;width:4.2mm;height:4.2mm;border:1.6px solid #192C40;border-radius:3px}
+.cover{background:#192C40;color:#fff}
+.cover .ft{color:#9DBBB3;border-color:#33485f}
+.tag{display:inline-block;background:#9DBBB3;color:#192C40;font-weight:800;border-radius:20px;padding:1.5mm 5mm;font-size:11pt}
+.big{font-size:44pt;font-weight:800;color:#9DBBB3;line-height:1.1}
+.form td{text-align:left;height:12mm;font-size:11pt}
+.form td.l{width:32%;background:#F6F7F9;font-weight:700}
+.bl{display:inline-block;border-bottom:1px solid #192C40;height:4.5mm;vertical-align:-1mm}
+.paper{background:#fff;border:1px solid #DCE3EA;border-radius:6px;padding:8mm 9mm}
+.paper p{font-size:10.8pt;line-height:1.85;margin-bottom:2.2mm}
+.ttl{text-align:center;font-size:17pt!important;font-weight:800;letter-spacing:6px;margin-bottom:5mm!important}
+.sg td{height:10mm;font-size:9.5pt;border:1px solid #DCE3EA}
+.sg th{font-size:9.5pt;padding:2mm}
+.sg td:first-child{width:30mm;font-weight:700;background:#F6F7F9}
+.ct .lead{margin-bottom:4mm}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:4mm}
+</style></head><body>
+
+<section class="pg cover">
+<div style="margin-top:30mm"><span class="tag">린세무사 자료나눔</span></div>
+<h1 style="margin-top:9mm;font-size:36pt">아이 통장 매달 이체<br>유기정기금 증여<br>홈택스 셀프신고 가이드</h1>
+<p style="margin-top:9mm;font-size:14pt;color:#DCE3EA">10년 동안 매달 넣을 돈을<br>처음 3개월 안에 한 번만 신고하는 방법</p>
+<div style="margin-top:22mm" class="g2">
+<div><div class="big">18.9만</div><p style="color:#DCE3EA">월 이 금액까지 10년 동안 넣어도<br>미성년 공제 안에서 증여세 0원</p></div>
+<div><div class="big">3개월</div><p style="color:#DCE3EA">첫 이체한 달 말일부터<br>이 기간 안에 신고해야 적용</p></div>
+</div>
+<div class="ft"><span>린세무사 @cta_lyn · 네이버 블로그 lyn_tax</span><span>2026.12. 현행 법령 기준</span></div>
+</section>
+
+<section class="pg">
+<h2><span class="n">1</span>먼저 알아두기</h2>
+<p class="lead">아동수당은 아이 돈, 부모가 더 넣는 돈은 증여예요.</p>
+<div class="box"><p><span class="k">유기정기금이란?</span> 정해진 기간 동안 일정한 돈을 받는 권리예요. 부모가 "10년 동안 매달 얼마"를 주기로 약속하고 첫 지급 후 신고기한 안에 신고하면, 10년치를 연 3%로 할인한 금액을 <span class="hl">첫 지급일에 한 번 증여한 것</span>으로 계산할 수 있어요.</p>
+<p class="small" style="margin-top:2mm">상속세 및 증여세법 제65조, 시행령 제62조, 시행규칙 제19조의2 / 국세청 재산세과-165(2011.3.30.)</p></div>
+<div class="box"><p><span class="k">아동수당은 따로</span> 부모 계좌로 받은 아동수당을 같은 금액만큼 아이 계좌로 옮기는 건 증여가 아니라고 국세청이 답했어요. 입금할 때 "아동수당"이라고 메모해 두세요.</p>
+<p class="small" style="margin-top:2mm">국세청 사전-2026-법규재산-1412(2026.11.3.), 사실관계에 따라 판단</p></div>
+<h2 style="margin-top:8mm;font-size:15pt">10년 동안 매달 넣을 때 신고 금액</h2>
+<table><tr><th>매달 넣는 돈</th><th>10년 실제 합계</th><th>정기금 신고 금액</th><th>증여세</th></tr>
+<tr><td>5만원</td><td>600만원</td><td>약 527만원</td><td>0원</td></tr>
+<tr><td>10만원</td><td>1,200만원</td><td>약 1,054만원</td><td>0원</td></tr>
+<tr><td>15만원</td><td>1,800만원</td><td>약 1,581만원</td><td>0원</td></tr>
+<tr class="sum"><td>18만 9천원</td><td>2,268만원</td><td>약 1,993만원</td><td>0원</td></tr></table>
+<p class="small" style="margin-top:3mm">· 미성년 자녀가 부모(직계존속)에게 받은 증여는 10년 합산 2,000만원까지 공제돼요(상증법 제53조). 최근 10년 안에 다른 증여가 있었다면 남은 공제만큼만 0원이에요.<br>· 계산: 첫 1년치는 그대로, 2년차부터 해마다 3% 할인(국세청 상속증여세과-247). 10년이면 1년치 × 약 8.786.<br>· 신고하지 않고 월 18만 9천원을 10년 넣으면 공제를 넘는 268만원에 증여세 약 26만원이 생겨요.</p>
+<div class="ft"><span>린세무사 @cta_lyn</span><span>2026.12. 현행 법령 기준 · 일반 정보 제공 · 개별 상황은 다를 수 있음</span></div>
+</section>
+
+<section class="pg">
+<h2><span class="n">2</span>신고 전에 준비할 것</h2>
+<p class="lead">첫 이체 전에 금액·기간을 정하고 계약서부터 써 두세요.</p>
+<div class="box"><p class="st">순서</p>
+<ol class="steps">
+<li><span class="st">금액과 기간 정하기</span><br>예) 2027년 1월부터 10년, 매달 25일, 18만 9천원</li>
+<li><span class="st">증여계약서 작성</span><br>부모(증여자)와 아이(수증자, 법정대리인 부모)가 서명. 기간·금액·지급일·아이 계좌를 적어요. 5번 양식을 쓰세요.</li>
+<li><span class="st">아이 계좌로 자동이체 걸기</span><br>첫 이체일 = 증여일. 받는 분 통장 표시에 "정기금 증여"처럼 남겨 두면 좋아요.</li>
+<li><span class="st">평가명세서 계산</span><br>4번 표처럼 연도별 금액과 할인 결과를 정리해요.</li>
+<li><span class="st">신고기한 확인</span><br>첫 이체한 달 말일부터 3개월. 1월 25일 첫 이체 → 4월 30일까지.</li>
+</ol></div>
+<div class="box"><p class="st" style="margin-bottom:2mm">첨부할 서류</p>
+<ul class="chk">
+<li>증여계약서 (서명본 스캔 또는 사진)</li>
+<li>유기정기금 평가명세서 (4번 계산표)</li>
+<li>첫 이체 내역 (아이 계좌 입금 확인)</li>
+<li>가족관계증명서 (증여자와 관계 확인용)</li>
+</ul>
+<p class="small" style="margin-top:2mm">법에 정해진 계약서 양식은 따로 없어요. 첨부 서류는 담당 세무서 안내에 따라 달라질 수 있어요.</p></div>
+<div class="ft"><span>린세무사 @cta_lyn</span><span>2026.12. 현행 법령 기준 · 일반 정보 제공 · 개별 상황은 다를 수 있음</span></div>
+</section>
+
+<section class="pg">
+<h2><span class="n">3</span>홈택스에서 신고하기</h2>
+<p class="lead">PC 홈택스 기준이에요. 화면 이름은 개편에 따라 조금 다를 수 있어요.</p>
+<ol class="steps">
+<li><span class="st">로그인</span><br>부모 인증서로 홈택스에 로그인해요. 아이는 미성년이라 부모가 법정대리인으로 신고해요.</li>
+<li><span class="st">증여세 신고 메뉴로</span><br><span class="path">세금신고</span> → <span class="path">증여세 신고</span> → <span class="path">일반증여 신고(정기신고)</span></li>
+<li><span class="st">기본 정보 입력</span><br>수증자: 아이 / 증여자: 부모 / 관계: 직계존속(부 또는 모) / 증여일: <span class="hl">첫 이체일</span></li>
+<li><span class="st">증여재산 명세 입력</span><br>재산 종류는 현금이 아니라 정기금(그 밖의 재산)으로, 평가가액에 <span class="hl">정기금 신고 금액</span>을 넣어요. 예) 19,926,895원</li>
+<li><span class="st">증여재산공제 선택</span><br>직계존속 공제(미성년 2,000만원)를 적용해요. 최근 10년 증여가 있으면 남은 금액만.</li>
+<li><span class="st">서류 첨부</span><br>계약서, 평가명세서, 첫 이체 내역, 가족관계증명서를 PDF·사진으로 올려요.</li>
+<li><span class="st">제출하고 접수증 저장</span><br>세금이 0원이어도 신고는 해야 정기금 평가가 인정돼요. 접수증과 첨부 파일을 아이 통장 폴더에 보관하세요.</li>
+</ol>
+<div class="box navy" style="margin-top:5mm"><p><span class="k" style="color:#9DBBB3">기한을 놓쳤다면?</span> 홈택스 기한후신고로 할 수는 있지만, 정기금 평가는 최초 지급일부터 신고기한 안에 신고한 경우를 기준으로 국세청이 답했어요(재산세과-165). 놓쳤다면 세무 전문가와 먼저 상의하세요.</p></div>
+<div class="ft"><span>린세무사 @cta_lyn</span><span>2026.12. 현행 법령 기준 · 일반 정보 제공 · 개별 상황은 다를 수 있음</span></div>
+</section>
+
+<section class="pg">
+<h2><span class="n">4</span>평가명세서 예시</h2>
+<p class="lead">2027년 1월 25일 첫 이체, 매달 18만 9천원, 10년</p>
+<table><tr><th>기간</th><th>그 해 받을 돈(원)</th><th>할인</th><th>현재가치(원)</th></tr><tr><td>1년차</td><td>2,268,000</td><td>할인 없음</td><td>2,268,000</td></tr><tr><td>2년차</td><td>2,268,000</td><td>÷ 1.03<sup>1</sup></td><td>2,201,942</td></tr><tr><td>3년차</td><td>2,268,000</td><td>÷ 1.03<sup>2</sup></td><td>2,137,808</td></tr><tr><td>4년차</td><td>2,268,000</td><td>÷ 1.03<sup>3</sup></td><td>2,075,541</td></tr><tr><td>5년차</td><td>2,268,000</td><td>÷ 1.03<sup>4</sup></td><td>2,015,089</td></tr><tr><td>6년차</td><td>2,268,000</td><td>÷ 1.03<sup>5</sup></td><td>1,956,397</td></tr><tr><td>7년차</td><td>2,268,000</td><td>÷ 1.03<sup>6</sup></td><td>1,899,414</td></tr><tr><td>8년차</td><td>2,268,000</td><td>÷ 1.03<sup>7</sup></td><td>1,844,092</td></tr><tr><td>9년차</td><td>2,268,000</td><td>÷ 1.03<sup>8</sup></td><td>1,790,380</td></tr><tr><td>10년차</td><td>2,268,000</td><td>÷ 1.03<sup>9</sup></td><td>1,738,233</td></tr>
+<tr class="sum"><td>합계</td><td>22,680,000</td><td></td><td>19,926,896</td></tr></table>
+<p class="small" style="margin-top:3mm">· 할인율 연 3%(시행규칙 제19조의2 ③). 첫 회부터 1년 동안 받을 돈은 그대로 더하고 1년 이후분부터 할인(상속증여세과-247).<br>· 연도별 반올림 때문에 1년치 × 8.7861로 계산한 19,926,895원과 몇 원 차이가 날 수 있어요.<br>· 정기금 평가액은 1년분의 20배를 넘을 수 없어요(시행령 제62조 1호 단서).</p>
+<div class="box" style="margin-top:6mm"><p class="st" style="margin-bottom:2mm">신고 후 10년 동안</p>
+<ul class="chk">
+<li>계약서 금액·날짜대로 매달 넣기 (멈추거나 바꾸면 정기금으로 인정받기 어려울 수 있어요)</li>
+<li>아동수당·세뱃돈은 "아동수당", "할머니 세뱃돈"처럼 따로 메모</li>
+<li>같은 10년 안에 부모가 목돈을 더 주면 남은 공제부터 확인</li>
+<li>10년이 끝나면 새 계약과 새 신고로 다시 시작</li>
+</ul></div>
+<div class="ft"><span>린세무사 @cta_lyn</span><span>2026.12. 현행 법령 기준 · 일반 정보 제공 · 개별 상황은 다를 수 있음</span></div>
+</section>
+
+<section class="pg ct">
+<h2><span class="n">5</span>정기금 증여계약서 양식</h2>
+<p class="lead">빈칸을 채워 서명하고, 스캔해서 신고할 때 첨부하세요. 워드 파일도 함께 드려요.</p>
+<div class="paper">
+<p class="ttl">정기금 증여계약서</p>
+<p>증여자 <span class="bl" style="width:28mm"></span> (이하 "갑")과 수증자 <span class="bl" style="width:28mm"></span> (이하 "을")은 다음과 같이 정기금 증여계약을 맺는다.</p>
+<p><b>제1조(목적)</b> 갑은 을에게 제2조의 금전을 정해진 기간 동안 매월 무상으로 주고, 을은 이를 받아들인다.</p>
+<p><b>제2조(증여 내용)</b><br>
+① 매월 지급액 : 금 <span class="bl" style="width:30mm"></span> 원<br>
+② 지급 기간 : <span class="bl" style="width:14mm"></span>년 <span class="bl" style="width:8mm"></span>월부터 <span class="bl" style="width:14mm"></span>년 <span class="bl" style="width:8mm"></span>월까지 (총 <span class="bl" style="width:10mm"></span>회)<br>
+③ 지급일 : 매월 <span class="bl" style="width:8mm"></span>일 (휴일이면 다음 영업일)<br>
+④ 지급 방법 : 을 명의 계좌 (<span class="bl" style="width:18mm"></span>은행 <span class="bl" style="width:42mm"></span>)로 이체</p>
+<p><b>제3조(증여일과 신고)</b> 첫 지급일 <span class="bl" style="width:14mm"></span>년 <span class="bl" style="width:8mm"></span>월 <span class="bl" style="width:8mm"></span>일을 증여일로 하고, 을의 법정대리인은 첫 지급일이 속한 달의 말일부터 3개월 안에 상속세 및 증여세법 시행령 제62조의 유기정기금 평가액으로 증여세를 신고한다.</p>
+<p><b>제4조(재산의 귀속과 관리)</b> 지급된 금전과 그 금전에서 생긴 수익은 을의 재산으로 하며, 법정대리인은 을을 위해서만 관리한다.</p>
+<p><b>제5조(변경)</b> 이 계약을 바꾸려면 당사자가 서면으로 합의한다.</p>
+<p style="text-align:center;margin:5mm 0 4mm"><span class="bl" style="width:14mm"></span>년 <span class="bl" style="width:8mm"></span>월 <span class="bl" style="width:8mm"></span>일</p>
+<table class="sg"><tr><th>구분</th><th>성명</th><th>생년월일</th><th>주소</th><th>서명</th></tr>
+<tr><td>증여자 (갑)</td><td></td><td></td><td></td><td></td></tr>
+<tr><td>수증자 (을)</td><td></td><td></td><td></td><td></td></tr>
+<tr><td>을의 법정대리인 (부)</td><td></td><td></td><td></td><td></td></tr>
+<tr><td>을의 법정대리인 (모)</td><td></td><td></td><td></td><td></td></tr></table>
+</div>
+<p class="small" style="margin-top:3mm">· 법에 정해진 양식은 없어요. 기간·금액·지급일·계좌가 분명하면 돼요. · 부모 두 분이 각각 주면 계약서도 각각 쓰고, 공제는 부모 합산 10년 2,000만원이에요.<br>· 근거: 상증법 제53조·제65조·제68조·제69조, 시행령 제62조, 시행규칙 제19조의2, 국세청 재산세과-165·상속증여세과-247·사전-2026-법규재산-1412 / 작성일 현재 법령 기준, 일반 정보 제공, 개별 상황은 다를 수 있음</p>
+<div class="ft"><span>린세무사 @cta_lyn · 네이버 블로그 lyn_tax</span><span>2026.12. 현행 법령 기준</span></div>
+</section>
+</body></html>
