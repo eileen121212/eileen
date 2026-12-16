@@ -1,6 +1,8 @@
 """홈택스 합계표 일괄 저장 - 화면 (tkinter)."""
 from __future__ import annotations
 
+import importlib
+import importlib.util
 import os
 import queue
 import subprocess
@@ -21,6 +23,23 @@ from .storage import CLIENTS_FILE, TARGET_NAMES, load_settings, save_settings
 NAVY = "#1F3864"
 FONT = ("맑은 고딕", 10) if sys.platform == "win32" else ("TkDefaultFont", 10)
 BOLD = (FONT[0], 10, "bold")
+# 모듈 이름 → pip 패키지 이름 (hometax-py 가 쓰는 것 포함)
+REQUIRED = {"openpyxl": "openpyxl", "requests": "requests", "cryptography": "cryptography", "pypdf": "pypdf"}
+
+
+def missing_packages() -> list[str]:
+    importlib.invalidate_caches()
+    return [pkg for mod, pkg in REQUIRED.items() if importlib.util.find_spec(mod) is None]
+
+
+def console_python() -> str:
+    """지금 이 프로그램을 돌리는 바로 그 파이썬 (pythonw.exe 면 옆의 python.exe)."""
+    exe = Path(sys.executable)
+    if exe.name.lower() == "pythonw.exe" and (exe.parent / "python.exe").exists():
+        return str(exe.parent / "python.exe")
+    return str(exe)
+
+
 STATUS_COLORS = {"자료있음": "#1a7f37", "자료없음": "#666666", "확인필요": "#b35900", "오류": "#c62828"}
 
 
@@ -536,8 +555,49 @@ class App(tk.Tk):
         env.update({k: self.secrets[k] for k, _ in need})
         return env
 
+    def install_packages(self, pkgs: list[str]) -> None:
+        """필요한 패키지를 이 프로그램이 쓰는 파이썬에 설치한다."""
+        self.btn_start.config(state="disabled")
+        self.log(f"패키지 설치 중: {', '.join(pkgs)} (1~2분 걸릴 수 있어요)")
+        self.log(f"사용 중인 파이썬: {sys.executable}")
+
+        def work():
+            cmd = [console_python(), "-m", "pip", "install", "--disable-pip-version-check", *pkgs]
+            flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+            try:
+                p = subprocess.run(cmd, capture_output=True, text=True, creationflags=flags)
+                out = (p.stdout or "") + (p.stderr or "")
+                if p.returncode != 0 and "Permission" in out:
+                    p = subprocess.run(cmd[:4] + ["--user"] + cmd[4:], capture_output=True, text=True, creationflags=flags)
+                    out = (p.stdout or "") + (p.stderr or "")
+                self.events.put(("installed", p.returncode == 0, out[-1500:]))
+            except Exception as e:
+                self.events.put(("installed", False, str(e)))
+
+        threading.Thread(target=work, daemon=True).start()
+
+    def _installed(self, ok: bool, out: str) -> None:
+        self.btn_start.config(state="normal")
+        still = missing_packages()
+        if ok and not still:
+            self.log("패키지 설치 완료. 다시 '시작'을 누르세요.")
+            messagebox.showinfo("설치 완료", "필요한 패키지를 설치했습니다.\n다시 '시작'을 누르세요.")
+        elif ok:
+            self.log(f"설치는 끝났지만 아직 불러오지 못했습니다: {', '.join(still)}")
+            messagebox.showinfo("설치 완료", "설치가 끝났습니다. 프로그램을 껐다가 다시 켜 주세요.")
+        else:
+            for line in out.strip().splitlines()[-12:]:
+                self.log("  " + line)
+            messagebox.showerror("설치 실패", "패키지 설치에 실패했습니다. 작업 기록의 내용을 알려주세요.")
+
     def start(self):
         if self.worker and self.worker.is_alive():
+            return
+        missing = missing_packages()
+        if missing:
+            if messagebox.askyesno("패키지 설치", "조회에 필요한 파이썬 패키지가 없습니다:\n  " + ", ".join(missing)
+                                   + "\n\n지금 설치할까요? (인터넷 연결 필요, 1~2분)"):
+                self.install_packages(missing)
             return
         self.save_settings_from_ui(quiet=True)
         if not self.check_env():
@@ -660,6 +720,8 @@ class App(tk.Tk):
                     self._on_result(*ev[1:])
                 elif ev[0] == "finished":
                     self._finish(ev[1])
+                elif ev[0] == "installed":
+                    self._installed(ev[1], ev[2])
                 elif ev[0] == "failed":
                     self._finish("중단됨")
                     self.log(f"오류: {ev[1]}")
