@@ -15,6 +15,7 @@ from tkinter import filedialog, messagebox, simpledialog, ttk
 
 from . import __version__
 from .clients import Client, bizno_valid, digits, export_clients, format_bizno, import_clients, load_clients, save_clients
+from .certs import find_certs, has_cert
 from .engine import Engine, StopRequested, check_hometax_dir, find_node
 from .exporter import QueryResult, RunExporter
 from .periods import PERIOD_NAMES, build_periods, default_period
@@ -466,7 +467,8 @@ class App(tk.Tk):
         ttk.Radiobutton(mf, text="공동인증서 파일", value="cert", variable=self.svars["login_mode"]).pack(side="left")
         ttk.Radiobutton(mf, text="암호 저장고(.vault)", value="vault", variable=self.svars["login_mode"]).pack(side="left", padx=12)
         row += 1
-        entry("agent_cert_path", "인증서 폴더", "dir", "signCert.der, signPri.key 가 있는 폴더 (보통 NPKI\\yessign\\USER\\...)")
+        entry("agent_cert_path", "인증서 폴더", "dir", "signCert.der, signPri.key 가 들어있는 폴더 - '인증서 찾기'로 고르면 편해요")
+        ttk.Button(t, text="인증서 찾기", command=self.pick_cert).grid(row=row - 2, column=3, padx=(4, 0))
         entry("agent_user_id", "부서사용자 아이디", None, "부서사용자로 로그인할 때만 (선택)")
         entry("agent_admin_no", "세무대리인 관리번호", None, "세무법인 등 관리번호 로그인이 필요할 때만 (선택)")
         entry("agent_business_no", "세무대리인 사업자번호", None, "선택")
@@ -481,6 +483,62 @@ class App(tk.Tk):
         ttk.Button(bf, text="환경 점검", command=self.check_env).pack(side="left", padx=6)
         ttk.Button(bf, text="비밀번호 다시 입력", command=lambda: (self.secrets.clear(), self.log("저장된 비밀번호를 지웠습니다."))).pack(side="left")
         self.check_env()
+
+    def pick_cert(self):
+        var = self.svars["agent_cert_path"]
+        self.config(cursor="watch")
+        self.update()
+        try:
+            certs = find_certs([var.get().strip()])
+        finally:
+            self.config(cursor="")
+        if not certs:
+            messagebox.showinfo("인증서 찾기",
+                "PC에서 공동인증서 파일(signCert.der)을 찾지 못했습니다.\n\n"
+                "• USB에 있다면 USB를 꽂고 다시 누르세요.\n"
+                "• 브라우저/금융인증서/클라우드에만 저장된 인증서는 파일이 없어 쓸 수 없습니다.\n"
+                "  홈택스 등에서 인증서를 '하드디스크'로 복사(내보내기)한 뒤 다시 찾아보세요.\n"
+                "• 위치를 알면 '찾기'로 signCert.der 가 든 폴더를 직접 고르세요.")
+            return
+        win = tk.Toplevel(self)
+        win.title("인증서 선택")
+        win.geometry("820x360")
+        win.transient(self)
+        win.grab_set()
+        ttk.Label(win, text="세무대리인 인증서를 고르고 '선택'을 누르세요 (두 번 클릭해도 됩니다).").pack(anchor="w", padx=10, pady=(10, 4))
+        cols = ("이름", "발급기관", "만료일", "폴더")
+        tv = ttk.Treeview(win, columns=cols, show="headings", height=10)
+        for c, w in zip(cols, (220, 90, 90, 400)):
+            tv.heading(c, text=c)
+            tv.column(c, width=w, stretch=c == "폴더")
+        tv.tag_configure("expired", foreground="#999")
+        for i, c in enumerate(certs):
+            exp = c.expires + (" (만료)" if c.expired else "")
+            tv.insert("", "end", iid=str(i), values=(c.name, c.issuer, exp, str(c.folder)),
+                      tags=("expired",) if c.expired else ())
+        tv.pack(fill="both", expand=True, padx=10)
+        tv.selection_set("0")
+
+        def choose(_e=None):
+            sel = tv.selection()
+            if not sel:
+                return
+            c = certs[int(sel[0])]
+            if c.expired and not messagebox.askyesno("확인", "만료된 인증서입니다. 그래도 선택할까요?", parent=win):
+                return
+            if not c.has_key:
+                messagebox.showwarning("확인", "이 폴더에는 signPri.key 가 없어 로그인할 수 없습니다.", parent=win)
+                return
+            var.set(str(c.folder))
+            win.destroy()
+            self.save_settings_from_ui(quiet=True)
+            self.log(f"인증서 선택: {c.name}")
+
+        tv.bind("<Double-1>", choose)
+        bf = ttk.Frame(win)
+        bf.pack(fill="x", padx=10, pady=10)
+        ttk.Button(bf, text="선택", command=choose).pack(side="right")
+        ttk.Button(bf, text="취소", command=win.destroy).pack(side="right", padx=6)
 
     def _browse(self, var: tk.StringVar, kind: str):
         p = filedialog.askdirectory() if kind == "dir" else filedialog.askopenfilename()
@@ -515,8 +573,11 @@ class App(tk.Tk):
         if not find_node(self.svars["node_bin"].get().strip()):
             problems.append("Node.js 를 찾지 못했습니다.")
         mode = self.svars["login_mode"].get()
-        if mode == "cert" and not self.svars["agent_cert_path"].get().strip():
+        cert_dir = self.svars["agent_cert_path"].get().strip()
+        if mode == "cert" and not cert_dir:
             problems.append("인증서 폴더를 지정하세요.")
+        elif mode == "cert" and not has_cert(cert_dir):
+            problems.append("인증서 폴더 안에 signCert.der 가 없습니다 - '인증서 찾기'를 누르세요.")
         if mode == "vault" and not self.svars["vault_path"].get().strip():
             problems.append("암호 저장고 파일을 지정하세요.")
         self.lbl_env.config(text="✔ 준비됨" if not problems else "⚠ " + " / ".join(problems),
