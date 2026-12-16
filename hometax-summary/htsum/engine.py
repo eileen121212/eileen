@@ -86,8 +86,15 @@ def check_hometax_dir(folder: str) -> str | None:
     return None
 
 
+def node_bin_ok(node_bin: str) -> bool:
+    """node 실행파일 칸 값이 실제 node(.exe) 인지."""
+    p = Path(node_bin)
+    return p.is_file() and p.name.lower() in ("node", "node.exe")
+
+
 def find_node(node_bin: str = "") -> str | None:
-    if node_bin and Path(node_bin).is_file():
+    """지정한 node 가 올바르면 그것, 아니면 PATH 의 node."""
+    if node_bin and node_bin_ok(node_bin):
         return node_bin
     return shutil.which("node")
 
@@ -132,11 +139,12 @@ class Engine:
     def _prepare(self) -> None:
         if self.mods is None:
             self.mods = load_modules(self.settings.get("hometax_dir", ""))
-        node = self.login.get("HOMETAX_NODE_BIN") or self.settings.get("node_bin", "")
-        if not find_node(node):
-            self.log("⚠ Node.js(node)를 찾지 못했습니다. 홈택스 보안 스크립트 처리에 필요합니다 (nodejs.org 에서 LTS 설치).")
-        elif node:
+        node = find_node(self.login.get("HOMETAX_NODE_BIN") or self.settings.get("node_bin", ""))
+        if node:
             self.login["HOMETAX_NODE_BIN"] = node
+        else:
+            self.login.pop("HOMETAX_NODE_BIN", None)
+            self.log("⚠ Node.js(node)를 찾지 못했습니다. 홈택스 보안 스크립트 처리에 필요합니다 (nodejs.org 에서 LTS 설치).")
         # hometax-py 는 로그인 정보를 환경변수로 받는다. 이 프로그램 프로세스 안에서만 설정된다.
         for k in ENV_KEYS:
             os.environ.pop(k, None)

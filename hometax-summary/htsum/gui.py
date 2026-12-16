@@ -16,10 +16,10 @@ from tkinter import filedialog, messagebox, simpledialog, ttk
 from . import __version__
 from .clients import Client, bizno_valid, digits, export_clients, format_bizno, import_clients, load_clients, save_clients
 from .certs import find_certs, has_cert
-from .engine import Engine, StopRequested, check_hometax_dir, find_node
+from .engine import Engine, StopRequested, check_hometax_dir, find_node, load_modules, node_bin_ok
 from .exporter import QueryResult, RunExporter
 from .periods import PERIOD_NAMES, build_periods, default_period
-from .storage import CLIENTS_FILE, TARGET_NAMES, load_settings, save_settings
+from .storage import APP_DIR, CLIENTS_FILE, TARGET_NAMES, load_settings, save_settings
 
 NAVY = "#1F3864"
 FONT = ("맑은 고딕", 10) if sys.platform == "win32" else ("TkDefaultFont", 10)
@@ -477,6 +477,11 @@ class App(tk.Tk):
         row += 1
         entry("agent_cert_path", "인증서 폴더", "dir", "signCert.der, signPri.key 가 들어있는 폴더 - '인증서 찾기'로 고르면 편해요",
               extra=("인증서 찾기", self.pick_cert))
+        pf = ttk.Frame(t)
+        pf.grid(row=row, column=1, columnspan=2, sticky="w", padx=6)
+        ttk.Label(pf, text="인증서가 .pfx / .p12 파일이면 →", foreground="#555").pack(side="left")
+        ttk.Button(pf, text="PFX 변환", command=self.convert_pfx).pack(side="left", padx=6)
+        row += 1
         entry("agent_user_id", "부서사용자 아이디", None, "부서사용자로 로그인할 때만 (선택)")
         entry("agent_admin_no", "세무대리인 관리번호", None, "세무법인 등 관리번호 로그인이 필요할 때만 (선택)")
         entry("agent_business_no", "세무대리인 사업자번호", None, "선택")
@@ -491,6 +496,46 @@ class App(tk.Tk):
         ttk.Button(bf, text="인증서 찾기", command=self.pick_cert).pack(side="left", padx=(0, 6))
         ttk.Button(bf, text="비밀번호 다시 입력", command=lambda: (self.secrets.clear(), self.log("저장된 비밀번호를 지웠습니다."))).pack(side="left")
         self.check_env()
+
+    def convert_pfx(self):
+        missing = missing_packages()
+        if missing:
+            if messagebox.askyesno("패키지 설치", "변환에 필요한 파이썬 패키지가 없습니다:\n  " + ", ".join(missing)
+                                   + "\n\n지금 설치할까요? 설치 후 다시 'PFX 변환'을 누르세요."):
+                self.install_packages(missing)
+            return
+        var = self.svars["agent_cert_path"]
+        cur = var.get().strip()
+        start = cur if Path(cur).is_dir() else str(Path(cur).parent) if cur else str(Path.home())
+        path = filedialog.askopenfilename(title="PFX 인증서 선택", initialdir=start,
+                                          filetypes=[("PFX 인증서", "*.pfx *.p12"), ("모든 파일", "*.*")])
+        if not path:
+            return
+        d = LoginDialog(self, [("pw", "PFX 비밀번호")])
+        if not d.values:
+            return
+        pw = d.values["pw"]
+        try:
+            load_modules(self.svars["hometax_dir"].get().strip())
+            npki = importlib.import_module("hometax_cli.npki")
+            from .pfx import convert_pfx
+            out = convert_pfx(path, pw, APP_DIR / "인증서", npki.seed_cbc_encrypt, npki.seed_cbc_decrypt)
+            npki.NpkiSigner.from_files(out.folder / "signCert.der", out.folder / "signPri.key", pw)  # hometax-py 로 열리는지 확인
+        except Exception as e:
+            msg = str(e) if type(e).__name__ in ("PfxError", "RuntimeError") else f"{type(e).__name__}: {e}"
+            messagebox.showerror("PFX 변환 실패", msg)
+            return
+        var.set(str(out.folder))
+        self.secrets["HOMETAX_AGENT_CERT_PASSWORD"] = pw   # 같은 비밀번호로 저장했으므로 다시 묻지 않는다
+        self.svars["login_mode"].set("cert")
+        self.save_settings_from_ui(quiet=True)
+        self.log(f"PFX 변환 완료: {out.name} (만료 {out.expires}) → {out.folder}")
+        text = f"변환했습니다.\n\n인증서: {out.name}\n만료일: {out.expires}\n저장 위치: {out.folder}\n\n비밀번호는 PFX 비밀번호와 같습니다."
+        if not out.has_random:
+            text += ("\n\n※ 이 PFX 에는 본인확인값(VID)이 없습니다. 홈택스가 로그인을 거부하면, "
+                     "인증서 프로그램에서 '하드디스크'로 복사한 공동인증서(signCert.der/signPri.key)를 쓰세요.")
+            self.log("※ PFX 에 본인확인값(VID)이 없습니다 - 로그인이 거부될 수 있습니다.")
+        messagebox.showinfo("PFX 변환", text)
 
     def pick_cert(self):
         var = self.svars["agent_cert_path"]
@@ -578,14 +623,25 @@ class App(tk.Tk):
         err = check_hometax_dir(self.svars["hometax_dir"].get().strip())
         if err:
             problems.append(err)
-        if not find_node(self.svars["node_bin"].get().strip()):
+        node_bin = self.svars["node_bin"].get().strip()
+        if node_bin and not node_bin_ok(node_bin):
+            problems.append("node 실행파일 칸에는 node.exe 만 넣으세요 (보통은 비워두면 됩니다).")
+        elif not find_node(node_bin):
             problems.append("Node.js 를 찾지 못했습니다.")
         mode = self.svars["login_mode"].get()
         cert_dir = self.svars["agent_cert_path"].get().strip()
         if mode == "cert" and not cert_dir:
             problems.append("인증서 폴더를 지정하세요.")
+        elif mode == "cert" and cert_dir.lower().endswith((".pfx", ".p12")):
+            problems.append("PFX 인증서는 'PFX 변환' 버튼으로 변환한 뒤 쓰세요.")
         elif mode == "cert" and not has_cert(cert_dir):
-            problems.append("인증서 폴더 안에 signCert.der 가 없습니다 - '인증서 찾기'를 누르세요.")
+            hint = "'인증서 찾기'를 누르세요"
+            try:
+                if any(f.suffix.lower() in (".pfx", ".p12") for f in Path(cert_dir).iterdir()):
+                    hint = "이 폴더의 .pfx 파일은 'PFX 변환' 버튼으로 변환하세요"
+            except OSError:
+                pass
+            problems.append(f"인증서 폴더 안에 signCert.der 가 없습니다 - {hint}.")
         if mode == "vault" and not self.svars["vault_path"].get().strip():
             problems.append("암호 저장고 파일을 지정하세요.")
         self.lbl_env.config(text="✔ 준비됨" if not problems else "⚠ " + " / ".join(problems),
