@@ -1320,6 +1320,7 @@ const OR=[
  {id:'client',n:'고객관리팀',f:4,c:2,d:'고객 연락, 후속 안내, 후기'},
  {id:'trend',n:'트렌드분석팀',f:3,c:0,d:'요즘 뜨는 세금 이슈, 검색 키워드, 시즌 주제, 다른 계정 반응'},
  {id:'quality',n:'품질관리팀',f:3,c:1,d:'발행 전 검토: 법령 기준일, 숫자·요건, 오탈자, 과장 표현'},
+ {id:'web',n:'홈페이지팀',f:3,c:2,d:'홈페이지 세무정보 글 올리기, 블로그 글 옮겨 싣기, 메뉴·FAQ 정리'},
  {id:'blog',n:'블로그팀',f:2,c:0,d:'네이버 블로그 글 작성, 썸네일, 발행'},
  {id:'threads',n:'스레드팀',f:2,c:1,d:'@lyn__tax 스레드 글, 댓글, 4컷 만화'},
  {id:'video',n:'인스타팀',f:2,c:2,d:'인스타 릴스·카드뉴스, 캡션'},
@@ -1349,7 +1350,10 @@ function oStudio(room){const ks=O_PUB[room];if(!ks)return [];const out=[];
 /* 품질관리팀: 내용은 있는데 아직 발행 안 한 글 */
 function oReview(){return Store.list().filter(p=>{const hasB=nospace(p.blog.body)>0,hasT=p.threads.posts.some(x=>x.trim());if(!hasB&&!hasT)return false;
  return ['blog','threads'].some(k=>!['done','skip'].includes(p.publish[k].state)&&(k==='blog'?hasB:hasT))}).map(p=>({p,tab:nospace(p.blog.body)>0?'blog':'threads',chk:!!((p.blog.check||'').trim()||(p.threads.check||'').trim()),ready:['blog','threads'].some(k=>['ready','sched'].includes(p.publish[k].state))}))}
-const oExtra=r=>r==='quality'?oReview().length:r==='trend'?TP.get().items.filter(t=>!(TP.get().used||[]).includes(t.topic)).length:0;
+/* 홈페이지팀: 블로그 발행한 글 중 홈페이지에 아직 안 올린 글 */
+const oWebAll=()=>Store.list().filter(p=>p.publish.blog.state==='done'&&nospace(p.blog.body)>0);
+const oWeb=()=>oWebAll().filter(p=>!(p.web&&p.web.done));
+const oExtra=r=>r==='web'?oWeb().length:r==='quality'?oReview().length:r==='trend'?TP.get().items.filter(t=>!(TP.get().used||[]).includes(t.topic)).length:0;
 const oOpen=r=>Object.values(Office.tasks).filter(t=>t.room===r&&!t.done).length;
 const oShow=r=>Office.filt==='all'||(Office.filt==='me')===!!r.p;
 const oCount=r=>oOpen(r)+oStudio(r).length+oExtra(r);
@@ -1358,11 +1362,11 @@ const ofy=f=>O_TOP+(O_NF-f)*O_FH;
 const oTube=(d,w)=>`<path d="${d}" stroke="${O_INK}" stroke-width="${w+3.4}" fill="none"/><path d="${d}" stroke="#fff" stroke-width="${w}" fill="none"/>`;
 function oMe(cx,bot,h,k){if(Office.meImg){const y=bot-h/2;return `<g><clipPath id="mc${cx}${bot}"><circle cx="${cx}" cy="${y}" r="${h/2-2}"/></clipPath><circle cx="${cx}" cy="${y}" r="${h/2}" fill="#fff" stroke="#f08c6c" stroke-width="3"/><image href="${esc(Office.meImg)}" x="${cx-h/2}" y="${y-h/2}" width="${h}" height="${h}" preserveAspectRatio="xMidYMid slice" clip-path="url(#mc${cx}${bot})"/></g>`}
  const r=k==='me1'?208/220:264/220;return `<image href="office/${k}.png" x="${cx-h*r/2}" y="${bot-h}" width="${h*r}" height="${h}"/>`}
-const O_WK={consult:['w_coffee',130],research:['w_lens',131],transfer:['w_books',126],filing:['w_clip',95],trend:['w_lens',131,1],quality:['w_clip',95,1],client:['w_phone',115],blog:['w_laptop',149],threads:['w_film',123,1],video:['w_film',123],finance:['w_calc',127]};
-const O_MV={consult:'sway',research:'walk',transfer:'walk',filing:'walk2',client:'nod',trend:'walk',quality:'nod',blog:'type',threads:'type',video:'walk2',finance:'type'};
-const O_SAY={consult:'상담 준비 끝!',research:'브리프 쓰는 중',transfer:'자료 찾는 중',filing:'기한 체크!',trend:'요즘 뜨는 건?',quality:'근거 확인!',client:'네, 고객님~',blog:'오늘 뭐 쓰지?',threads:'댓글 달자',video:'릴스 편집 중!',finance:'계산 중…',ceo:'오늘도 화이팅!',health:'스트레칭!',family:'주말 약속~',study:'한 장만 더',money:'저축 완료'};
+const O_WK={consult:['w_coffee',130],research:['w_lens',131],transfer:['w_books',126],filing:['w_clip',95],trend:['w_lens',131,1],quality:['w_clip',95,1],web:['w_laptop',149,1],client:['w_phone',115],blog:['w_laptop',149],threads:['w_film',123,1],video:['w_film',123],finance:['w_calc',127]};
+const O_MV={consult:'sway',research:'walk',transfer:'walk',filing:'walk2',client:'nod',trend:'walk',quality:'nod',web:'type',blog:'type',threads:'type',video:'walk2',finance:'type'};
+const O_SAY={consult:'상담 준비 끝!',research:'브리프 쓰는 중',transfer:'자료 찾는 중',filing:'기한 체크!',trend:'요즘 뜨는 건?',quality:'근거 확인!',web:'홈페이지 정리 중',client:'네, 고객님~',blog:'오늘 뭐 쓰지?',threads:'댓글 달자',video:'릴스 편집 중!',finance:'계산 중…',ceo:'오늘도 화이팅!',health:'스트레칭!',family:'주말 약속~',study:'한 장만 더',money:'저축 완료'};
 let oBi=0;
-function oBubble(r,cx,top,right){const t=Object.values(Office.tasks).filter(o=>o.room===r.id&&!o.done).sort((p,q)=>p.ts-q.ts)[0];const st=oStudio(r.id)[0]||(r.id==='quality'?oReview()[0]:null);
+function oBubble(r,cx,top,right){const t=Object.values(Office.tasks).filter(o=>o.room===r.id&&!o.done).sort((p,q)=>p.ts-q.ts)[0];const st=oStudio(r.id)[0]||(r.id==='quality'?oReview()[0]:r.id==='web'&&oWeb().length?{p:oWeb()[0]}:null);
  let txt=t?t.text:st?(st.p.blog.title||st.p.topic):O_SAY[r.id]||'';if(!txt)return '';if(txt.length>8)txt=txt.slice(0,7)+'…';const w=Math.max(50,txt.length*11+16);oBi++;
  const x0=right?cx+16:cx-16-w,tx=right?cx+16:cx-16;
  return `<g class="bub" style="animation-delay:${-((oBi*2.3)%9)}s"><path d="M${tx} ${top+8}l${right?-7:7} 4-1-9z" fill="#fff" stroke="#4a4040" stroke-width="1.2"/><rect x="${x0}" y="${top}" width="${w}" height="20" rx="10" fill="#fff" stroke="#4a4040" stroke-width="1.2"/><text x="${x0+w/2}" y="${top+14}" text-anchor="middle" font-size="11" font-family="Pretendard" font-weight="700" fill="#4a4040">${esc(txt)}</text></g>`}
@@ -1391,8 +1395,6 @@ function oDraw(){const X0=O_X0,W=O_W,FH=O_FH,TOP=O_TOP;
  <rect x="${X0-10}" y="${TOP-10}" width="${3*W+20}" height="${O_NF*FH+20}" fill="#b9c0c6"/>`;
  oBi=0;s+=OR.map(oRoom).join('');const ly=ofy(1);
  s+=`<g><rect x="${X0+W}" y="${ly}" width="${W}" height="${FH}" fill="#dfe6ea"/><rect x="${X0+W+70}" y="${ly+30}" width="80" height="${FH-30}" fill="#9fc3d8" stroke="#6b7c88" stroke-width="4"/><line x1="${X0+W+110}" y1="${ly+30}" x2="${X0+W+110}" y2="${ly+FH}" stroke="#6b7c88" stroke-width="3"/><text x="${X0+1.5*W}" y="${ly+22}" text-anchor="middle" font-family="Jua" font-size="18" fill="#3a2a22">로비</text></g>`;
- const gx=X0+2*W,gy=ofy(3);
- s+=`<g><rect x="${gx}" y="${gy}" width="${W}" height="${FH}" fill="#eef3e6"/><rect x="${gx}" y="${gy+FH-16}" width="${W}" height="16" fill="#c9b48e"/><rect x="${gx+24}" y="${gy+58}" width="96" height="26" rx="10" fill="#8fb39a"/><rect x="${gx+20}" y="${gy+50}" width="104" height="14" rx="7" fill="#a9cbb2"/><rect x="${gx+150}" y="${gy+46}" width="34" height="50" rx="4" fill="#c7cfd6"/><rect x="${gx+156}" y="${gy+54}" width="22" height="12" rx="2" fill="#5b4636"/><circle cx="${gx+196}" cy="${gy+66}" r="13" fill="#7bb36a"/><rect x="${gx+192}" y="${gy+76}" width="8" height="20" fill="#9a6b45"/><text x="${gx+W/2}" y="${gy+22}" text-anchor="middle" font-family="Jua" font-size="18" fill="#3a2a22">휴게실</text></g>`;
  for(let f=0;f<=O_NF;f++)s+=`<rect x="${X0-10}" y="${TOP+f*FH-4}" width="${3*W+20}" height="8" fill="#9aa3ab"/>`;
  for(let c=0;c<=3;c++)s+=`<rect x="${X0+c*W-5}" y="${TOP-4}" width="10" height="${O_NF*FH+8}" fill="#9aa3ab"/>`;
  s+=`<g transform="translate(0,${O_SH})">`+[40,85,815,860].map(x=>`<rect x="${x-4}" y="630" width="8" height="44" fill="#8a5a3a"/><circle cx="${x}" cy="620" r="22" fill="#5f9e55"/><circle cx="${x-8}" cy="610" r="12" fill="#77b86a"/>`).join('')+'</g>';
@@ -1406,13 +1408,16 @@ function oStudioBox(room){const it=oStudio(room);if(!O_PUB[room])return '';
 function oPanel(){const r=OR.find(x=>x.id===Office.sel),P_=$('#oPanel');
  if(!r){const list=oSort(Object.values(Office.tasks).filter(t=>!t.done&&oShow(OR.find(x=>x.id===t.room)||{})));
   const stc=['blog','threads','video'].reduce((s,k)=>s+oStudio(k).length,0),rv=oReview().length;
-  P_.innerHTML=`<h2>${Office.filt==='me'?'개인':Office.filt==='work'?'업무':'전체'} 남은 일</h2><p class="desc">방을 누르면 그 방의 할 일을 추가하고 체크할 수 있어요.${Office.filt!=='me'&&stc?` 블로그·스레드·인스타팀 방에는 스튜디오에서 쓰는 글 ${stc}개도 보여요.`:''}${Office.filt!=='me'&&rv?` 품질관리팀에 검토할 글 ${rv}개가 있어요.`:''}</p>`+(list.length?`<ul>${list.map(t=>oItem(t,1)).join('')}</ul>`:`<div class="empty">아직 남은 일이 없어요. 위 건물에서 방을 골라 첫 할 일을 넣어보세요.</div>`);return}
+  P_.innerHTML=`<h2>${Office.filt==='me'?'개인':Office.filt==='work'?'업무':'전체'} 남은 일</h2><p class="desc">방을 누르면 그 방의 할 일을 추가하고 체크할 수 있어요.${Office.filt!=='me'&&stc?` 블로그·스레드·인스타팀 방에는 스튜디오에서 쓰는 글 ${stc}개도 보여요.`:''}${Office.filt!=='me'&&rv?` 품질관리팀에 검토할 글 ${rv}개가 있어요.`:''}${Office.filt!=='me'&&oWeb().length?` 홈페이지에 올릴 글이 ${oWeb().length}개 있어요.`:''}</p>`+(list.length?`<ul>${list.map(t=>oItem(t,1)).join('')}</ul>`:`<div class="empty">아직 남은 일이 없어요. 위 건물에서 방을 골라 첫 할 일을 넣어보세요.</div>`);return}
  const list=oSort(Object.values(Office.tasks).filter(t=>t.room===r.id));
  const tp=r.id==='trend'?TP.get():null;
  P_.innerHTML=`<h2>${r.n}<span class="tag${r.p?' p':''}">${r.p?'개인':'업무'} · ${r.f}층</span></h2><p class="desc">${r.d}</p>
  <form id="oAdd"><input type="text" id="oTxt" placeholder="할 일 추가" aria-label="할 일" maxlength="200" required><input type="date" id="oDueIn" aria-label="마감일"><button type="submit">추가</button></form>`+(list.length?`<ul>${list.map(t=>oItem(t)).join('')}</ul>`:`<div class="empty">${r.n}은 아직 조용해요.</div>`)+oStudioBox(r.id)
- +(r.id==='quality'?oQualityBox():'')+(r.id==='research'?`<div class="studio"><h3>스튜디오 연결</h3><p class="desc"><a href="#home">작업실에서 글 기획 시작하기 →</a> · <a href="#calendar">발행 달력 보기 →</a></p></div>`:'')
+ +(r.id==='quality'?oQualityBox():'')+(r.id==='web'?oWebBox():'')+(r.id==='research'?`<div class="studio"><h3>스튜디오 연결</h3><p class="desc"><a href="#home">작업실에서 글 기획 시작하기 →</a> · <a href="#calendar">발행 달력 보기 →</a></p></div>`:'')
  +(tp?`<div class="studio"><h3>추천 주제 <span class="tag">${tp.items.length}개</span></h3>${tp.items.length?`<ul>${tp.items.slice(0,5).map(t=>`<li><span class="t" style="flex:1">${esc(t.topic)}${t.when?`<span class="room-n">· ${esc(t.when)}</span>`:''}</span>${(tp.used||[]).includes(t.topic)?'<span class="st">시작함</span>':''}${t.category?`<span class="st">${esc(t.category)}</span>`:''}</li>`).join('')}</ul>`:''}${tp.sources&&tp.sources.length?`<p class="desc" style="margin-top:8px">참고한 자료 ${tp.sources.length}건 · ${tp.at?new Date(tp.at).toLocaleDateString('ko-KR'):''} 기준</p>`:''}<p class="desc" style="margin-top:8px"><a href="#home">작업실 ‘주제 추천’에서 새로 받기·시작하기 →</a></p></div>`:'')}
+function oWebBox(){const all=oWebAll(),todo=all.filter(p=>!(p.web&&p.web.done)),dn=all.filter(p=>p.web&&p.web.done);
+ const li=p=>`<li class="${p.web&&p.web.done?'done':''}"><label><input type="checkbox" data-oweb="${esc(p.id)}" ${p.web&&p.web.done?'checked':''}><span class="t">${esc(p.blog.title||p.topic||'제목 없음')}${p.cat?`<span class="room-n">· ${esc(catName(p.cat))}</span>`:''}</span></label><button type="button" class="cp" data-owcp="${esc(p.id)}">원고 복사</button><a class="go" href="#p-${esc(p.id)}" data-otab="blog" data-oid="${esc(p.id)}">열기 →</a></li>`;
+ return `<div class="studio"><h3>홈페이지에 올릴 세무정보 글 <span class="tag">${todo.length}개</span></h3>${all.length?`<ul>${todo.concat(dn).map(li).join('')}</ul><p class="desc" style="margin-top:8px">블로그에 발행한 글이 여기 모여요. ‘원고 복사’로 제목과 본문을 복사해 홈페이지에 붙여넣고, 올렸으면 체크하세요.</p>`:`<div class="empty">블로그에 발행한 글이 생기면 여기에 모여요.</div>`}</div>`}
 function oQualityBox(){const it=oReview();
  return `<div class="studio"><h3>발행 전 검토할 글 <span class="tag">${it.length}개</span></h3>${it.length?`<ul>${it.map(x=>`<li><span class="t" style="flex:1">${esc(x.p.blog.title||x.p.topic||'제목 없음')}${x.chk?'<span class="room-n">· 체크리스트 있음</span>':''}</span><span class="st">${x.ready?'발행 준비':'작성 중'}</span><a class="go" href="#p-${esc(x.p.id)}" data-otab="${x.tab}" data-oid="${esc(x.p.id)}">검토 →</a></li>`).join('')}</ul><p class="desc" style="margin-top:8px">법령 기준일, 금액·요건 숫자, 오탈자, 과장 표현을 확인하고 체크리스트를 채워보세요.</p>`:`<div class="empty">검토할 글이 없어요.</div>`}</div>`}
 function oRender(){const root=document.querySelector('.office');if(!root)return;
@@ -1429,7 +1434,7 @@ function viewOffice(){
  $('#app').innerHTML=`<div class="office">
  <header><div><div class="sub">린세무사 빌딩 · 업무와 일상</div><h1>린세무사 사무실</h1><div class="meta" id="oMeta"></div></div></header>
  <button class="goal" id="oGoal" type="button" aria-label="가장 큰 목표 편집"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#0002"/><circle cx="20" cy="20" r="12" fill="none" stroke="#fff" stroke-width="3"/><circle cx="20" cy="20" r="5" fill="#fff"/></svg><small>가장 큰 목표</small><span id="oGoalTxt"></span></button>
- <div class="mebar"><button type="button" id="oMeBtn">내 캐릭터 바꾸기</button><input type="file" id="oMeFile" accept="image/*" hidden><span>대표실과 개인층에 린세무사 캐릭터가 있어요 · 콘텐츠팀·품질관리팀·트렌드분석팀 방에는 스튜디오 글과 추천 주제가 같이 보여요</span></div>
+ <div class="mebar"><button type="button" id="oMeBtn">내 캐릭터 바꾸기</button><input type="file" id="oMeFile" accept="image/*" hidden><span>대표실과 개인층에 린세무사 캐릭터가 있어요 · 콘텐츠팀·품질관리팀·트렌드분석팀·홈페이지팀 방에는 스튜디오 글과 추천 주제가 같이 보여요</span></div>
  <div class="ostage"><div class="view" id="oView"><svg id="oBld" viewBox="0 0 900 ${O_H}" role="img" aria-label="린세무사 빌딩 단면도"></svg></div>
   <div class="zoom"><button type="button" id="oZin" aria-label="확대">+</button><output id="oZv">100%</output><button type="button" id="oZout" aria-label="축소">−</button><button type="button" id="oZr" aria-label="원래 크기">↺</button></div>
   <div class="ohint">방을 눌러보세요</div></div>
@@ -1442,11 +1447,13 @@ function viewOffice(){
  root.addEventListener('click',e=>{
   const go=e.target.closest('[data-otab]');if(go){const p=Store.get(go.dataset.oid);if(p){p.tab=go.dataset.otab;Store.save(p,false)}return}
   const rm=e.target.closest('[data-or]');if(rm){pick(rm.dataset.or);return}
+  const wc=e.target.closest('[data-owcp]');if(wc){const p=Store.get(wc.dataset.owcp);if(p)copyText(`${p.blog.title||p.topic}\n\n${p.blog.body}`);return}
   const cp=e.target.closest('[data-ocp]');if(cp){const t=Office.tasks[cp.dataset.ocp];if(t)copyText(t.draft);return}
   const dl=e.target.closest('[data-odel]');if(dl){Office.del(dl.dataset.odel);return}
   const fb=e.target.closest('[data-of]');if(fb){Office.filt=fb.dataset.of;$$('[data-of]',root).forEach(b=>b.setAttribute('aria-pressed',b===fb));const r=OR.find(x=>x.id===Office.sel);if(r&&!oShow(r))Office.sel=null;oRender()}});
  root.addEventListener('keydown',e=>{const rm=e.target.closest&&e.target.closest('g[data-or]');if(rm&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(rm.dataset.or)}});
- root.addEventListener('change',e=>{const k=e.target.dataset?.ok;if(k&&Office.tasks[k])Office.put({...Office.tasks[k],done:e.target.checked})});
+ root.addEventListener('change',e=>{const w=e.target.dataset?.oweb;if(w){const p=Store.get(w);if(p){p.web={done:e.target.checked,at:e.target.checked?today():''};Store.save(p);oRender()}return}
+  const k=e.target.dataset?.ok;if(k&&Office.tasks[k])Office.put({...Office.tasks[k],done:e.target.checked})});
  root.addEventListener('submit',e=>{e.preventDefault();const v=$('#oTxt').value.trim();if(!v||!Office.sel)return;const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);Office.put({id,room:Office.sel,text:v,due:$('#oDueIn').value||'',done:false,ts:Date.now()});$('#oTxt').value='';$('#oTxt').focus()});
  $('#oGoal').onclick=()=>{if($('#oGoal input'))return;const s=$('#oGoalTxt');const i=document.createElement('input');i.value=Office.goal;i.maxLength=60;i.placeholder='예: 월 상담 30건';i.setAttribute('aria-label','가장 큰 목표');s.replaceWith(i);i.focus();
   const done=()=>{const sp=document.createElement('span');sp.id='oGoalTxt';i.replaceWith(sp);Office.setGoal(i.value.trim())};i.addEventListener('blur',done,{once:true});i.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();i.blur()}})};
