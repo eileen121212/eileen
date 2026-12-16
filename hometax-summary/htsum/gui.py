@@ -430,7 +430,10 @@ class App(tk.Tk):
 
     # ================================================================ 설정 탭
     def _build_settings_tab(self):
-        t = self.tab_settings
+        bar = ttk.Frame(self.tab_settings)
+        bar.pack(side="bottom", fill="x", pady=(8, 0))   # 먼저 배치해서 화면이 좁아도 항상 보이게
+        t = ttk.Frame(self.tab_settings)
+        t.pack(side="top", fill="both", expand=True)
         t.columnconfigure(1, weight=1)
         self.svars: dict[str, tk.Variable] = {}
         row = 0
@@ -440,14 +443,19 @@ class App(tk.Tk):
             ttk.Label(t, text=text, font=BOLD).grid(row=row, column=0, columnspan=3, sticky="w", pady=(12 if row else 0, 4))
             row += 1
 
-        def entry(key, label, browse=None, hint=""):
+        def entry(key, label, browse=None, hint="", extra=None):
             nonlocal row
             ttk.Label(t, text=label).grid(row=row, column=0, sticky="w", pady=3)
             v = tk.StringVar(value=str(self.settings.get(key) or ""))
             self.svars[key] = v
             ttk.Entry(t, textvariable=v).grid(row=row, column=1, sticky="ew", padx=6)
-            if browse:
-                ttk.Button(t, text="찾기", width=6, command=lambda: self._browse(v, browse)).grid(row=row, column=2)
+            if browse or extra:
+                bx = ttk.Frame(t)
+                bx.grid(row=row, column=2, sticky="w")
+                if browse:
+                    ttk.Button(bx, text="찾기", width=6, command=lambda: self._browse(v, browse)).pack(side="left")
+                if extra:
+                    ttk.Button(bx, text=extra[0], command=extra[1]).pack(side="left", padx=(4, 0))
             row += 1
             if hint:
                 ttk.Label(t, text=hint, foreground="#777").grid(row=row, column=1, sticky="w", padx=6)
@@ -456,8 +464,8 @@ class App(tk.Tk):
         section("조회 엔진 (hometax-py)")
         entry("hometax_dir", "hometax-py 폴더", "dir", "hometax.py 와 hometax_cli 폴더가 들어있는 폴더")
         entry("node_bin", "node 실행파일", "file", "비워두면 PATH 의 node 를 씁니다 (Node.js 18 이상)")
-        self.lbl_env = ttk.Label(t, text="", foreground="#555")
-        self.lbl_env.grid(row=row, column=1, sticky="w", padx=6, pady=(4, 0))
+        self.lbl_env = ttk.Label(t, text="", foreground="#555", wraplength=520, justify="left")
+        self.lbl_env.grid(row=row, column=1, columnspan=2, sticky="w", padx=6, pady=(4, 0))
         row += 1
 
         section("세무대리인 로그인")
@@ -467,8 +475,8 @@ class App(tk.Tk):
         ttk.Radiobutton(mf, text="공동인증서 파일", value="cert", variable=self.svars["login_mode"]).pack(side="left")
         ttk.Radiobutton(mf, text="암호 저장고(.vault)", value="vault", variable=self.svars["login_mode"]).pack(side="left", padx=12)
         row += 1
-        entry("agent_cert_path", "인증서 폴더", "dir", "signCert.der, signPri.key 가 들어있는 폴더 - '인증서 찾기'로 고르면 편해요")
-        ttk.Button(t, text="인증서 찾기", command=self.pick_cert).grid(row=row - 2, column=3, padx=(4, 0))
+        entry("agent_cert_path", "인증서 폴더", "dir", "signCert.der, signPri.key 가 들어있는 폴더 - '인증서 찾기'로 고르면 편해요",
+              extra=("인증서 찾기", self.pick_cert))
         entry("agent_user_id", "부서사용자 아이디", None, "부서사용자로 로그인할 때만 (선택)")
         entry("agent_admin_no", "세무대리인 관리번호", None, "세무법인 등 관리번호 로그인이 필요할 때만 (선택)")
         entry("agent_business_no", "세무대리인 사업자번호", None, "선택")
@@ -477,10 +485,10 @@ class App(tk.Tk):
         section("조회 옵션")
         entry("delay_sec", "조회 간격(초)", None, "홈택스에 부담을 주지 않도록 건마다 쉬는 시간")
 
-        bf = ttk.Frame(t)
-        bf.grid(row=row, column=1, sticky="w", padx=6, pady=(14, 0))
+        bf = bar
         ttk.Button(bf, text="설정 저장", command=self.save_settings_from_ui).pack(side="left")
         ttk.Button(bf, text="환경 점검", command=self.check_env).pack(side="left", padx=6)
+        ttk.Button(bf, text="인증서 찾기", command=self.pick_cert).pack(side="left", padx=(0, 6))
         ttk.Button(bf, text="비밀번호 다시 입력", command=lambda: (self.secrets.clear(), self.log("저장된 비밀번호를 지웠습니다."))).pack(side="left")
         self.check_env()
 
