@@ -8,10 +8,10 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard-dynamic-subset.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Jua&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap">
 <style>
 :root{color-scheme:light dark;
---bg:light-dark(#E3E9EE,#101a2a);--paper:light-dark(#F6F7F9,#1a2740);--paper2:light-dark(#DCE3EA,#22324f);
+--bg:light-dark(#E8EDF1,#101a2a);--paper:light-dark(#FFFEFA,#1a2740);--paper2:light-dark(#DCE3EA,#22324f);
 --ink:light-dark(#192C40,#EEF1F5);--sub:light-dark(#566a82,#a9b6c8);--line:light-dark(#192C40,#0a1220);
 --frame:light-dark(#192C40,#0a1220);--wood:light-dark(#2b3d55,#2a3a58);--gold:#9DBBB3;--mint:#9DBBB3;--hl:light-dark(#CFE0DB,#2f4a45);
 --red:light-dark(#A0412D,#e58a74);--ok:light-dark(#4d7a5e,#8fc2a2);--shadow:light-dark(rgba(25,44,64,.22),rgba(0,0,0,.5));
@@ -20,7 +20,7 @@
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
 body{margin:0;word-break:keep-all;overflow-wrap:break-word;background:var(--bg);color:var(--ink);font:16px/1.6 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;
-background-image:radial-gradient(light-dark(rgba(31,47,74,.07),rgba(255,255,255,.04)) 1px,transparent 1px);background-size:8px 8px}
+background-image:linear-gradient(light-dark(rgba(25,44,64,.07),rgba(255,255,255,.04)) 1px,transparent 1px);background-size:100% 32px}
 .g,h1,h2,h3,button,.btn,.tab,.chip,label.k,.badge,nav a{font-family:Galmuri11,Pretendard,sans-serif}
 h1,h2,h3{margin:0;line-height:1.2;font-weight:700}
 h2{font-size:20px}h3{font-size:16px}
@@ -500,7 +500,7 @@ ${ACCURACY}
 ===해시태그===
 (6~8개, 주제 키워드 + 관련 조문${({book:' + #세무기장 + 업종 태그(예: #유튜버세금)',prop:' + 부동산이면 #부동산세무상담',etc:'',law:''})[p.cat]||''}, 맨 끝은 항상 #린세무사)
 ===썸네일===
-(4줄. 1줄: 상단 주제 태그 2~8자(예: 아이 통장 · 증여세) / 2줄: 독자가 실제로 묻는 질문 한 줄(예: 매달 넣는 돈도 신고하나요?) / 3줄: 큰 제목, 질문에 대한 답을 숫자·결론으로 짧게(12~18자), 결론 단어 하나를 ==이렇게== 감싼다(예: 월 18만 9천원까지 ==세금 0원==) / 4줄: 부제 한 줄(예: 유기정기금 신고 · 10년치를 한 번에))
+(‘상담 메모’ 썸네일용 5줄. 1줄: 상단 바 주제 태그 4~12자(예: 아이 통장 · 증여세) / 2줄: 의뢰인이 실제로 묻는 말투의 질문, 따옴표 없이 14~26자, 쉼표로 두 호흡(예: 아이 세뱃돈 모아둔 거, 나중에 세금 나와요?) / 3줄: 린세무사의 짧은 답, 한 줄 9~13자씩 2~4줄을 ' / '로 구분, 결론 숫자나 단어 하나는 ((이렇게)) 빨간 동그라미, 조건이 되는 말은 ==이렇게== 형광펜, 비교·경고는 !!이렇게!! 빨간 글씨(예: 세뱃돈 자체는 {{비과세}} / 그런데 ==모으는 방법==에 / 따라 !!0원 vs ((329만원))!!) / 4줄: 글에서 다루는 내용을 알려주는 작은 메모 한 줄(예: 두 가족 시간표로 비교 · 아이 통장) / 5줄: 린세무사 사진 표정 번호 하나만(01 인사, 02 설명, 03 놀람, 04 고민, 05 체크, 06 서류))
 ===체크리스트===
 (작성자용: 글에 쓴 모든 세율·금액·조문·공고번호·날짜를 한 줄씩, 각각 [확정] 또는 [개정안·미확정] 표시)`,
  revise:(text,ins,kind)=>`다음은 '${SET.name}'의 ${kind} 원고다. 요청대로 고치되 원래 형식 규칙(소제목 '## ', 인용 '> ', 강조 **, 이미지 자리 표시, [확인 필요] 표시)은 그대로 지킨다. 확인되지 않은 수치를 새로 만들지 않는다.
@@ -633,7 +633,7 @@ function newProject(topic){const id=uid();return {id,createdAt:Date.now(),update
  keywords:{main:'',sub:[]},plan:{titles:[],questions:[],cautions:[],sources:[]},
  blog:{titles:[],title:'',body:'',tags:'',check:'',target:2300,sources:[]},
  threads:{type:'auto',hooks:[],posts:[''],check:'',comment:'',replies:[]},
- insta:{sub:'cards',ratio:'4:5',tpl:'brand',sel:0,slides:[],caption:'',tags:'',reels:{script:'',caption:''},thumb:{tag:'',title:'',sub:''}},
+ insta:{sub:'cards',ratio:'4:5',tpl:'memo',sel:0,slides:[],caption:'',tags:'',reels:{script:'',caption:''},thumb:{tag:'',q:'',title:'',sub:'',pose:'02'}},
  publish:Object.fromEntries(PUBS.map(([k])=>[k,{state:'draft',date:'',url:''}])),drive:{},cat:TP.get().cat||'',target:'',seriesName:'',seriesNo:0}}
 function fix(p){const n=newProject('');for(const k in n){if(p[k]==null)p[k]=n[k];else if(typeof n[k]==='object'&&!Array.isArray(n[k]))for(const j in n[k])if(p[k][j]==null)p[k][j]=n[k][j]}return p}
 function stageDone(p){return {plan:!!(p.issues||p.keywords.main),blog:nospace(p.blog.body)>600,threads:p.threads.posts.some(x=>x.trim()),insta:p.insta.slides.length>0||!!p.insta.reels.script,publish:PUBS.every(([k])=>['skip','done'].includes(p.publish[k].state))}}
@@ -682,8 +682,8 @@ function driveItems(p,what){const has=w=>what==='all'||what===w||(Array.isArray(
  if(has('blog')&&b.body.trim())out.push({name:'00_원고.docx',key:hashStr(JSON.stringify([b.title,b.body,b.tags,p.basis,p.keywords.main])),make:async()=>({blob:await buildDocx(p),mime:DOCX})});
  const chk=[b.check&&'[블로그]\n'+b.check,T.check&&'[스레드]\n'+T.check].filter(Boolean).join('\n\n');
  if(has('check')&&chk.trim())out.push({name:'00_검토체크리스트.txt',key:hashStr(chk),make:async()=>({text:`${b.title||p.topic}\n법령 기준일 ${p.basis}\n\n${chk}`})});
- const th=I.thumb;if(has('thumb')&&th.title)out.push({name:'01_썸네일.png',key:hashStr(JSON.stringify(['brand2',th,SET.name])),make:async()=>{await ensureFonts(th.tag+(th.q||'')+th.title+th.sub+SET.name+'LINKING YOUR NEEDS 0123456789.');const c=document.createElement('canvas');await renderThumb(c,th,p.basis);return {blob:await toBlob(c),mime:'image/png'}}});
- if(has('cards'))I.slides.forEach((s,i)=>out.push({name:`카드_${pad2(i+1)}.png`,key:hashStr(JSON.stringify([s,tplOf(I),I.ratio,p.basis,I.slides.length,SET.name,SET.igHandle,SET.disclaimer,TPL[tplOf(I)]?.brand?'brand2':''])),make:async()=>{await ensureFonts(s.title+s.body+(s.points||[]).join('')+s.tag+SET.name+SET.igHandle+SET.disclaimer+'기준0123456789./');const c=document.createElement('canvas');await renderSlide(c,s,deckOf(p),i,I.slides.length,1);return {blob:await toBlob(c),mime:'image/png'}}}));
+ const th=thumbOf(p);if(has('thumb')&&th.title)out.push({name:'01_썸네일.png',key:hashStr(JSON.stringify(['memo1',th,SET.name])),make:async()=>{await ensureFonts(thumbText(th));const c=document.createElement('canvas');await renderThumb(c,th,p.basis);return {blob:await toBlob(c),mime:'image/png'}}});
+ if(has('cards'))I.slides.forEach((s,i)=>out.push({name:`카드_${pad2(i+1)}.png`,key:hashStr(JSON.stringify([s,tplOf(I),I.ratio,p.basis,I.slides.length,SET.name,SET.igHandle,SET.disclaimer,TPL[tplOf(I)]?.memo?'memo1':TPL[tplOf(I)]?.brand?'brand2':''])),make:async()=>{await ensureFonts(s.title+s.body+(s.points||[]).join('')+s.tag+SET.name+SET.igHandle+SET.disclaimer+'기준0123456789./');const c=document.createElement('canvas');await renderSlide(c,s,deckOf(p),i,I.slides.length,1);return {blob:await toBlob(c),mime:'image/png'}}}));
  const posts=T.posts.filter(x=>x.trim());
  if(has('threads')&&posts.length){const txt=posts.map((x,i)=>`[글 ${i+1}/${posts.length}]\n${x}`).join('\n\n')+(T.hooks.length?`\n\n[첫 줄 후보]\n${T.hooks.join('\n')}`:'');out.push({name:'02_스레드.txt',key:hashStr(txt),make:async()=>({text:txt})})}
  if(has('caption')&&(I.caption||I.tags)){const txt=`${I.caption}\n\n${I.tags}`.trim();out.push({name:'03_인스타_캡션.txt',key:hashStr(txt),make:async()=>({text:txt})})}
@@ -1023,7 +1023,7 @@ function stBlog(){const p=cur,b=p.blog;
  $('#blPrompt').onclick=()=>copyText(P.blog(p));
  $('#blGo').onclick=async()=>{const r=await run('blBusy',P.blog(p),{search:$('#blSearch')?.checked});if(!r)return;
   const s=sections(r.text);if(!s['본문']){b.body=r.text.trim()}else{b.body=s['본문'];b.titles=lines(s['제목후보']).slice(0,3);if(!b.title&&b.titles[0])b.title=b.titles[0];b.tags=(s['해시태그']||'').replace(/\n/g,' ').trim();b.check=s['체크리스트']||'';
-   const th=(s['썸네일']||'').split('\n').map(x=>x.replace(/^\s*\d[.)]\s*|^[^:：]{1,6}[:：]\s*/,'').trim()).filter(Boolean);if(th.length>=4)p.insta.thumb={tag:th[0],q:th[1],title:th[2],sub:th[3]};else if(th.length>=2)p.insta.thumb={tag:th[0],q:'',title:th[1],sub:th[2]||''}}
+   const th=(s['썸네일']||'').split('\n').map(x=>x.replace(/^\s*\d[.)]\s*|^[^:：=(!{]{1,6}[:：]\s*/,'').trim()).filter(Boolean);const pz=th.length>=5&&(th[4].match(/0?[1-6]/)||[''])[0];if(th.length>=4)p.insta.thumb={tag:th[0],q:th[1].replace(/^["“]|["”]$/g,''),title:th[2].replace(/\s+\/\s+/g,'\n'),sub:th[3],pose:pz?pad2(+pz):'02'};else if(th.length>=2)p.insta.thumb={tag:th[0],q:'',title:th[1].replace(/\s+\/\s+/g,'\n'),sub:th[2]||'',pose:'02'}}
   b.sources=r.sources;if(p.publish.blog.state==='skip')p.publish.blog.state='draft';Store.save(p);viewProject();toast('초안을 채웠어요. 숫자와 [확인 필요]부터 봐주세요',3500);Drive.auto(p,['blog','check','thumb'])};
  $('#blRev').onclick=async()=>{const ins=$('#blIns').value.trim();if(!ins){toast('고칠 점을 적어주세요');return}if(!b.body){toast('먼저 원고가 있어야 해요');return}
   const r=await run('blBusy',P.revise(b.body,ins,'네이버 블로그'));if(!r)return;b.body=r.text.trim();Store.save(p);stBlog();toast('다듬었어요');Drive.auto(p,['blog'])};
@@ -1083,7 +1083,8 @@ function stThreads(){const p=cur,t=p.threads;
 
 /* ============ 카드 렌더러 ============ */
 const TPL={
- brand:{name:'린세무사 브랜드 (기본)',bg:'#F6F7F9',ink:'#192C40',sub:'#667A91',acc:'#9DBBB3',hl:'#CFE0DB',panel:'#DCE3EA',line:'#DCE3EA',font:'"Noto Sans KR",Pretendard',tfont:'"Noto Sans KR",Pretendard',brand:true},
+ memo:{name:'상담 메모 (기본)',bg:'#FFFEFA',ink:'#192C40',sub:'#667A91',acc:'#9DBBB3',hl:'#CFE0DB',panel:'#FFFFFF',line:'#DCE3EA',font:'"Noto Sans KR",Pretendard',tfont:'"Noto Sans KR",Pretendard',memo:true},
+ brand:{name:'브랜드 v2 (밝은 회청)',bg:'#F6F7F9',ink:'#192C40',sub:'#667A91',acc:'#9DBBB3',hl:'#CFE0DB',panel:'#DCE3EA',line:'#DCE3EA',font:'"Noto Sans KR",Pretendard',tfont:'"Noto Sans KR",Pretendard',brand:true},
  navy:{name:'네이비 포인트',bg:'#1F2F4A',ink:'#F6F7F9',sub:'#C9D3DE',acc:'#9DBBB3',hl:'rgba(157,187,179,.55)',panel:'#2a3c5c',font:'Pretendard',tfont:'Pretendard'},
  beige:{name:'베이지 (이전 디자인)',bg:'#F7F3EA',ink:'#1F2F4A',sub:'#5b6474',acc:'#B8914F',hl:'#FBE7A8',panel:'#EFE6D2',font:'Pretendard',tfont:'Pretendard'},
  pixel:{name:'도트 픽셀',bg:'#DCE3EA',ink:'#192C40',sub:'#566a82',acc:'#9DBBB3',hl:'#CFE0DB',panel:'#F6F7F9',font:'Pretendard',tfont:'Galmuri11',pixel:true}
@@ -1110,10 +1111,10 @@ function pixFrame(ctx,W,H,T){const s=12;ctx.fillStyle=T.ink;ctx.fillRect(24,24+s
  ctx.fillStyle=T.acc;ctx.fillRect(24+s,24+s,W-48-2*s,6);for(let i=0;i<8;i++){ctx.fillStyle=i%2?T.acc:T.ink;ctx.fillRect(W-24-s-30-i*16,24+s+14,10,10)}}
 function coverPhoto(ctx,bmp,x,y,w,h,T){ctx.save();if(T.pixel){ctx.beginPath();ctx.rect(x,y,w,h)}else rr(ctx,x,y,w,h,18);ctx.clip();const s=Math.max(w/bmp.width,h/bmp.height);const dw=bmp.width*s,dh=bmp.height*s;ctx.drawImage(bmp,x+(w-dw)/2,y+(h-dh)/2,dw,dh);ctx.restore();
  if(T.pixel){ctx.strokeStyle=T.ink;ctx.lineWidth=8;ctx.strokeRect(x,y,w,h)}}
-async function ensureFonts(text){const fs=['700 60px Pretendard','400 38px Pretendard','600 30px Pretendard','700 40px Galmuri11','900 80px "Noto Sans KR"','700 40px "Noto Sans KR"','500 30px "Noto Sans KR"'];try{await Promise.all(fs.map(f=>document.fonts.load(f,text||'가나다abc123')))}catch{}}
+async function ensureFonts(text){const fs=['700 60px Pretendard','400 38px Pretendard','600 30px Pretendard','700 40px Galmuri11','900 80px "Noto Sans KR"','800 36px "Noto Sans KR"','700 40px "Noto Sans KR"','600 28px "Noto Sans KR"','500 30px "Noto Sans KR"','400 25px "Noto Sans KR"','700 54px Gaegu','400 96px "Nanum Pen Script"'];try{await Promise.all(fs.map(f=>document.fonts.load(f,text||'가나다abc123')))}catch{}}
 async function renderSlide(cv,slide,deck,idx,total,scale=1){
  const W=1080,H=RATIO[deck.ratio]||1350;cv.width=W*scale;cv.height=H*scale;const ctx=cv.getContext('2d');ctx.setTransform(scale,0,0,scale,0,0);
- const T=TPL[deck.tpl]||TPL.brand;ctx.fillStyle=T.bg;ctx.fillRect(0,0,W,H);ctx.textBaseline='top';
+ const T=TPL[deck.tpl]||TPL.memo;if(T.memo)return renderMemoSlide(ctx,W,H,slide,deck,idx,total);ctx.fillStyle=T.bg;ctx.fillRect(0,0,W,H);ctx.textBaseline='top';
  if(T.pixel)pixFrame(ctx,W,H,T);
  const kind0=slide.kind||'body';
  if(T.brand){ctx.fillStyle=T.hl;ctx.beginPath();if(kind0==='cover')ctx.arc(W-120,H*0.23,H*0.24,0,Math.PI*2);else ctx.arc(W+40,-40,190,0,Math.PI*2);ctx.fill();ctx.fillStyle=T.acc;ctx.fillRect(0,0,Math.round(W*0.64),14)}
@@ -1157,25 +1158,92 @@ async function renderSlide(cv,slide,deck,idx,total,scale=1){
  }
 }
 function basisLabel(basis){const b=(basis||basisNow()).replace(/\.$/,'').split('.');return `${b[0]}. ${pad2(b[1]||'')}. 현행 법령 기준`}
-/* 블로그 썸네일: 린세무사 브랜드 v2 (밝은 회청 배경 · 네이비 · 민트) */
-async function renderThumb(cv,th,basis,scale=1){const W=1080,H=1080;cv.width=W*scale;cv.height=H*scale;const ctx=cv.getContext('2d');ctx.setTransform(scale,0,0,scale,0,0);ctx.textBaseline='top';
- const T={bg:'#F6F7F9',ink:'#192C40',sub:'#667A91',acc:'#9DBBB3',hl:'#CFE0DB',line:'#DCE3EA'},F='"Noto Sans KR",Pretendard,sans-serif';
- ctx.fillStyle=T.bg;ctx.fillRect(0,0,W,H);
- ctx.fillStyle=T.hl;ctx.beginPath();ctx.arc(940,80,262,0,Math.PI*2);ctx.fill();
- ctx.fillStyle=T.acc;ctx.fillRect(0,0,690,14);
- const px=84,inner=W-px*2;let y=96;
- if(th.tag){ctx.font=`700 34px ${F}`;const tw=ctx.measureText(th.tag).width;ctx.fillStyle=T.acc;rr(ctx,px,y,tw+64,76,38);ctx.fill();ctx.fillStyle=T.ink;ctx.fillText(th.tag,px+32,y+19);y+=76+62}else y+=40;
- const q=(th.q||'').trim();let qL=[];if(q){ctx.font=`700 44px ${F}`;qL=wrap(ctx,q,inner-80)}
- const sub=(th.sub||'').trim();let fs=92,lines,sL=[];
- for(;fs>=56;fs-=4){ctx.font=`900 ${fs}px ${F}`;lines=wrap(ctx,th.title||'',inner,true);
-  ctx.font=`700 38px ${F}`;sL=sub?wrap(ctx,sub,inner):[];
-  const hgt=(qL.length?qL.length*58+40:0)+lines.length*Math.round(fs*1.32)+(sL.length?44+sL.length*54:0);if(y+hgt<=860)break}
- if(qL.length){ctx.font=`700 44px ${F}`;ctx._ink=T.sub;y=drawLines(ctx,qL,px,y,58,T)+40}
- ctx.font=`900 ${fs}px ${F}`;ctx._ink=T.ink;y=drawLines(ctx,lines,px,y,Math.round(fs*1.32),T);
- if(sL.length){ctx.font=`700 38px ${F}`;ctx._ink=T.sub;drawLines(ctx,sL,px,y+44,54,T)}
- ctx.fillStyle=T.line;ctx.fillRect(px,898,inner,2);
- ctx.font=`900 46px ${F}`;ctx.fillStyle=T.ink;ctx.fillText(SET.name,px,950);
- ctx.font=`700 28px ${F}`;ctx.fillStyle=T.sub;const tag='LINKING YOUR NEEDS';let tw=0;for(const ch of tag)tw+=ctx.measureText(ch).width+8;tw-=8;let lx=W-px-tw;for(const ch of tag){ctx.fillText(ch,lx,963);lx+=ctx.measureText(ch).width+8}}
+/* 블로그 썸네일: 린세무사 '상담 메모' 디자인 (드라이브 _자동화_템플릿/memo_lib.py와 같은 규격) */
+const MEMO={navy:'#192C40',slate:'#667A91',gray:'#DCE3EA',mint:'#9DBBB3',hl:'#CFE0DB',red:'#A0412D',paper:'#FFFEFA',rule:'#E3EAF0',margin:'#E8B4A8'};
+const MF={sans:'"Noto Sans KR",Pretendard,sans-serif',pen:'"Nanum Pen Script","Noto Sans KR",cursive',gaegu:'Gaegu,"Noto Sans KR",cursive'};
+const POSES=[['01','인사'],['02','설명'],['03','놀람'],['04','고민'],['05','체크'],['06','서류']];
+const poseImg={};function loadPose(k){k=POSES.some(p=>p[0]===k)?k:'02';if(!poseImg[k])poseImg[k]=new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=`lyn/pose_${k}.jpg`});return poseImg[k]}
+function ymLabel(basis){const b=(basis||basisNow()).replace(/\.$/,'').split('.');return `${b[0]}. ${pad2(b[1]||'')}.`}
+function fontBox(ctx){const m=ctx.measureText('가Ag');return {a:m.fontBoundingBoxAscent||parseInt(ctx.font.match(/(\d+)px/)[1])*0.88,d:m.fontBoundingBoxDescent||parseInt(ctx.font.match(/(\d+)px/)[1])*0.25}}
+// CSS 줄상자(top, line-height)에 맞는 글자 기준선
+function baseY(ctx,top,lh){const {a,d}=fontBox(ctx);return top+(lh==null?0:(lh-a-d)/2)+a}
+function memoPaper(ctx,W,H){ctx.fillStyle=MEMO.paper;ctx.fillRect(0,0,W,H);ctx.fillStyle=MEMO.rule;for(let y=30;y<H;y+=64)ctx.fillRect(0,y,W,2);ctx.fillStyle=MEMO.margin;ctx.fillRect(110,0,3,H)}
+function memoBar(ctx,W,left,right){ctx.fillStyle=MEMO.navy;ctx.fillRect(0,0,W,130);ctx.textBaseline='alphabetic';
+ ctx.font=`800 36px ${MF.sans}`;ctx.fillStyle='#F6F7F9';if('letterSpacing' in ctx)ctx.letterSpacing='2px';{const {a,d}=fontBox(ctx);ctx.fillText(left,60,65-(a+d)/2+a)}if('letterSpacing' in ctx)ctx.letterSpacing='0px';
+ if(right){ctx.font=`400 25px ${MF.sans}`;ctx.fillStyle=MEMO.mint;ctx.textAlign='right';const {a,d}=fontBox(ctx);ctx.fillText(right,W-60,65-(a+d)/2+a);ctx.textAlign='left'}}
+function memoFoot(ctx,W,H,basis){const y=H-49;ctx.textBaseline='alphabetic';ctx.textAlign='left';
+ ctx.font=`700 30px ${MF.sans}`;ctx.fillStyle=MEMO.navy;ctx.fillText(SET.name,150,y);const w=ctx.measureText(SET.name).width;
+ ctx.font=`400 25px ${MF.sans}`;ctx.fillStyle=MEMO.slate;ctx.fillText('LINKING YOUR NEEDS',150+w+15,y);
+ ctx.textAlign='right';ctx.fillText(basisLabel(basis),W-60,y);ctx.textAlign='left'}
+// 손글씨 강조 문법: ==형광펜==  ((빨간 동그라미))  {{네이비 동그라미}}  !!빨간 글씨!!
+function richParse(s,st={}){const out=[];(s||'').split(/(==.+?==|\(\(.+?\)\)|\{\{.+?\}\}|!!.+?!!)/g).forEach(x=>{if(!x)return;
+ if(/^==.+==$/.test(x))out.push(...richParse(x.slice(2,-2),{...st,h:1}));
+ else if(/^!!.+!!$/.test(x))out.push(...richParse(x.slice(2,-2),{...st,r:1}));
+ else if(/^\(\(.+\)\)$/.test(x))out.push({...st,t:x.slice(2,-2),c:MEMO.red});
+ else if(/^\{\{.+\}\}$/.test(x))out.push({...st,t:x.slice(2,-2),c:MEMO.navy});
+ else out.push({...st,t:x})});return out}
+function richWrap(ctx,text,maxW){const lines=[];
+ (text||'').split('\n').forEach(par=>{const toks=[];richParse(par).forEach(sg=>{if(sg.c){toks.push({...sg,w:ctx.measureText(sg.t).width+28});return}
+   sg.t.split(/(\s+)/).forEach(t=>{if(t)toks.push({...sg,t,w:ctx.measureText(t).width})})});
+  let line=[],w=0;const push=()=>{while(line.length&&/^\s+$/.test(line[line.length-1].t))line.pop();lines.push(line);line=[];w=0};
+  toks.forEach(tk=>{if(/^\s+$/.test(tk.t)&&!tk.c){if(line.length){line.push(tk);w+=tk.w}return}
+   if(w+tk.w<=maxW||!line.length){line.push(tk);w+=tk.w;return}push();line.push(tk);w=tk.w});push()});
+ return lines}
+function circlePath(ctx,x,y,w,h,color){const P=(px,py)=>[x+px/100*w,y+py/40*h];ctx.save();ctx.strokeStyle=color;ctx.lineWidth=5;ctx.beginPath();
+ ctx.moveTo(...P(6,22));ctx.bezierCurveTo(...P(4,6),...P(60,1),...P(92,8));ctx.bezierCurveTo(...P(102,14),...P(98,34),...P(60,37));ctx.bezierCurveTo(...P(25,39),...P(2,33),...P(8,14));ctx.stroke();ctx.restore()}
+function richDraw(ctx,lines,x,top,lh,ink){const {a,d}=fontBox(ctx);ctx.textBaseline='alphabetic';
+ lines.forEach((ln,i)=>{const lt=top+i*lh,by=lt+(lh-a-d)/2+a;let cx=x;
+  ln.forEach(tk=>{if(tk.h){ctx.fillStyle=MEMO.hl;ctx.fillRect(cx,by-a+(a+d)*0.55,tk.w,(a+d)*0.45)}cx+=tk.w});cx=x;
+  ln.forEach(tk=>{ctx.fillStyle=tk.r?MEMO.red:ink;if(tk.c){ctx.fillText(tk.t,cx+14,by);circlePath(ctx,cx-10,lt-14,tk.w+20,lh+28,tk.c)}else if(!/^\s+$/.test(tk.t))ctx.fillText(tk.t,cx,by);cx+=tk.w})});
+ return top+lines.length*lh}
+async function polaroid(ctx,W,H,pose,size=300,right=60,bottom=120,rot=4){const bw=size+28,bh=size+60,x=W-right-bw,y=H-bottom-bh;
+ ctx.save();ctx.translate(x+bw/2,y+bh/2);ctx.rotate(rot*Math.PI/180);ctx.translate(-bw/2,-bh/2);
+ ctx.save();ctx.shadowColor='rgba(25,44,64,.18)';ctx.shadowBlur=18;ctx.shadowOffsetY=8;ctx.fillStyle='#fff';ctx.fillRect(0,0,bw,bh);ctx.restore();
+ const im=await loadPose(pose);if(im){ctx.save();ctx.beginPath();ctx.rect(14,14,size,size);ctx.clip();const s=size*1.18;ctx.drawImage(im,14+(size-s)*0.5,14+(size-s)*0.2,s,s);ctx.restore()}
+ ctx.font=`700 30px ${MF.gaegu}`;ctx.fillStyle=MEMO.navy;ctx.textAlign='center';ctx.textBaseline='alphabetic';const {d}=fontBox(ctx);ctx.fillText(SET.name,bw/2,bh-6-d);ctx.textAlign='left';
+ ctx.save();ctx.translate(bw/2,0);ctx.rotate(-3*Math.PI/180);ctx.fillStyle='rgba(157,187,179,.75)';ctx.fillRect(-75,-18,150,36);ctx.restore();
+ ctx.restore()}
+function memoCheck(ctx,x,y){ctx.save();ctx.strokeStyle=MEMO.navy;ctx.lineWidth=4;rr(ctx,x+2,y+2,62,62,8);ctx.stroke();
+ ctx.translate(x-6,y-18);ctx.strokeStyle=MEMO.red;ctx.lineWidth=8;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(10,42);ctx.bezierCurveTo(20,50,26,58,32,66);ctx.bezierCurveTo(46,40,62,20,84,4);ctx.stroke();ctx.restore()}
+// 인스타 카드: 상담 메모(표지는 펜 손글씨 질문, 본문은 고딕 + 체크 메모)
+async function renderMemoSlide(ctx,W,H,slide,deck,idx,total){const kind=slide.kind||'body',L=150,R=60,inner=W-L-R;
+ memoPaper(ctx,W,H);memoBar(ctx,W,kind==='cover'?'상담 메모':(kind==='end'?'정리 메모':'체크 메모'),`${(slide.tag||'').trim()?slide.tag.trim()+' · ':''}${idx+1} / ${total}`);
+ memoFoot(ctx,W,H,deck.basis);
+ const bmp=await Photos.bitmap(slide.photo);const lim=H-120;
+ for(let sc=1.15;sc>0.5;sc-=0.05){const plan=[];let y=kind==='cover'?190:180;
+  if(bmp){const ph=Math.round(H*(kind==='cover'?0.34:0.28));plan.push(['photo',y,ph]);y+=ph+40}
+  if(kind==='cover'){const f=Math.round(104*sc);ctx.font=`400 ${f}px ${MF.pen}`;const tl=richWrap(ctx,thumbQ(slide.title),inner);plan.push(['pen',y,f,tl,f*1.1]);y+=tl.length*f*1.1+Math.round(34*sc)}
+  else{const f=Math.round(58*sc);ctx.font=`900 ${f}px ${MF.sans}`;const tl=richWrap(ctx,slide.title,inner);plan.push(['title',y,f,tl,f*1.35]);y+=tl.length*f*1.35+Math.round(34*sc)}
+  if(slide.body){const f=Math.round((kind==='cover'?46:38)*sc);ctx.font=kind==='cover'?`700 ${f}px ${MF.gaegu}`:`500 ${f}px ${MF.sans}`;const bl=richWrap(ctx,slide.body,inner);plan.push(['body',y,f,bl,f*(kind==='cover'?1.5:1.6)]);y+=bl.length*f*(kind==='cover'?1.5:1.6)+Math.round(30*sc)}
+  const pts=(slide.points||[]).filter(Boolean);if(pts.length){const f=Math.round(38*sc);ctx.font=`800 ${f}px ${MF.sans}`;y+=10;pts.forEach(pt=>{const pl=richWrap(ctx,pt,inner-96);const lh=f*1.4;plan.push(['pt',y,f,pl,lh]);y+=Math.max(70,pl.length*lh)+Math.round(34*sc)})}
+  if(kind==='end')plan.push(['handle',y+10]),y+=130;
+  if(y<=lim||sc<0.55){const top0=kind==='cover'?190:180,slack=Math.max(0,lim-y),off=bmp?0:(kind==='body'?Math.min(slack/3,140):slack/2);for(const it of plan){const k=it[0],Y=it[1]+off;
+    if(k==='photo'){ctx.save();ctx.shadowColor='rgba(25,44,64,.18)';ctx.shadowBlur=18;ctx.shadowOffsetY=8;ctx.fillStyle='#fff';ctx.fillRect(L-14,Y-14,inner+28,it[2]+28);ctx.restore();coverPhoto(ctx,bmp,L,Y,inner,it[2],{});}
+    if(k==='pen'){ctx.font=`400 ${it[2]}px ${MF.pen}`;richDraw(ctx,it[3],L,Y,it[4],MEMO.navy)}
+    if(k==='title'){ctx.font=`900 ${it[2]}px ${MF.sans}`;richDraw(ctx,it[3],L,Y,it[4],MEMO.navy)}
+    if(k==='body'){ctx.font=kind==='cover'?`700 ${it[2]}px ${MF.gaegu}`:`500 ${it[2]}px ${MF.sans}`;richDraw(ctx,it[3],L,Y,it[4],kind==='cover'?MEMO.navy:'#38485a')}
+    if(k==='pt'){memoCheck(ctx,L,Y+4);ctx.font=`800 ${it[2]}px ${MF.sans}`;richDraw(ctx,it[3],L+96,Y,it[4],MEMO.navy)}
+    if(k==='handle'){ctx.font=`700 52px ${MF.gaegu}`;ctx.fillStyle=MEMO.red;ctx.textBaseline='alphabetic';ctx.fillText(SET.igHandle,L,baseY(ctx,Y));ctx.font=`400 26px ${MF.sans}`;ctx.fillStyle=MEMO.slate;ctx.fillText(SET.disclaimer,L,baseY(ctx,Y+80))}}
+   break}}
+ ctx.textBaseline='top'}
+function thumbQ(q){q=(q||'').trim();if(!q)return '';return /^["“'‘]/.test(q)?q:`"${q.replace(/["”]$/,'')}"`}
+async function renderThumb(cv,th,basis,scale=1){const W=1080,H=1080;cv.width=W*scale;cv.height=H*scale;const ctx=cv.getContext('2d');ctx.setTransform(scale,0,0,scale,0,0);
+ memoPaper(ctx,W,H);memoBar(ctx,W,'상담 메모',(th.tag||'').trim()||`${ymLabel(basis)} · ${SET.name} 상담실`);
+ const L=150;ctx.textBaseline='alphabetic';
+ ctx.font=`700 32px ${MF.sans}`;ctx.fillStyle=MEMO.slate;ctx.fillText('Q. 의뢰인 질문',L,baseY(ctx,165));
+ // 질문(펜 손글씨): 두 줄 안에 들어가게 글자 크기를 줄인다
+ const q=thumbQ(th.q);let qf=96,ql=[];for(;qf>=64;qf-=4){ctx.font=`400 ${qf}px ${MF.pen}`;ql=richWrap(ctx,q,W-60-L);if(ql.length<=2)break}
+ const qlh=qf*1.1;ctx.font=`400 ${qf}px ${MF.pen}`;const qEnd=richDraw(ctx,ql,L,210,qlh,MEMO.navy);
+ const aTop=Math.max(470,Math.round(qEnd+49));
+ ctx.font=`700 32px ${MF.sans}`;ctx.fillStyle=MEMO.slate;ctx.fillText(`A. ${SET.name} 답`,L,baseY(ctx,aTop));
+ // 답(개구 손글씨) + 작은 메모: 사진(오른쪽 아래) 왼쪽 500px 폭
+ const AW=500,note=(th.sub||'').trim();let af=54,al=[],nl=[];
+ for(;af>=38;af-=2){ctx.font=`700 ${af}px ${MF.gaegu}`;al=richWrap(ctx,th.title||'',AW);ctx.font=`600 28px ${MF.sans}`;nl=note?richWrap(ctx,note,AW):[];
+  const fb=fontBox(ctx),nh=nl.length?45+nl.length*(fb.a+fb.d):0;if(aTop+55+al.length*af*1.55+nh<=960)break}
+ ctx.font=`700 ${af}px ${MF.gaegu}`;const aEnd=richDraw(ctx,al,L,aTop+55,af*1.55,MEMO.navy);
+ if(nl.length){ctx.font=`600 28px ${MF.sans}`;const {a,d}=fontBox(ctx);richDraw(ctx,nl,L,Math.max(aEnd+45,945-nl.length*(a+d)),a+d,MEMO.slate)}
+ memoFoot(ctx,W,H,basis);
+ await polaroid(ctx,W,H,th.pose||'02')}
 const toBlob=cv=>new Promise(r=>cv.toBlob(r,'image/png'));
 
 /* --- STAGE 4 인스타 --- */
@@ -1186,7 +1254,7 @@ function stInsta(){const p=cur,I=p.insta;
  $$('[data-sub]').forEach(b=>b.onclick=()=>{I.sub=b.dataset.sub;Store.save(p);stInsta()});
  ({cards:igCards,thumb:igThumb,reels:igReels,caption:igCaption})[I.sub]();
 }
-function tplOf(I){if(!I.tplSet&&(!I.tpl||I.tpl==='beige'||I.tpl==='mint'))I.tpl='brand';if(!TPL[I.tpl])I.tpl='brand';return I.tpl}
+function tplOf(I){if(!I.tplSet&&(!I.tpl||I.tpl==='beige'||I.tpl==='mint'||I.tpl==='brand'))I.tpl='memo';if(!TPL[I.tpl])I.tpl='memo';return I.tpl}
 function deckOf(p){return {ratio:p.insta.ratio,tpl:tplOf(p.insta),basis:p.basis}}
 function igCards(){const p=cur,I=p.insta;{const t0=I.tpl;if(t0!==tplOf(I))Store.save(p,false)}
  if(I.sel>=I.slides.length)I.sel=Math.max(0,I.slides.length-1);
@@ -1246,18 +1314,23 @@ function igCards(){const p=cur,I=p.insta;{const t0=I.tpl;if(t0!==tplOf(I))Store.
    const blob=await z.generateAsync({type:'blob'});if(await saveFile(`${(p.keywords.main||p.topic||'카드뉴스').slice(0,20)}_카드뉴스.zip`,blob)){toast('zip으로 저장했어요');Drive.auto(p,['cards','caption'])}}
   catch(err){toast(err.message||'저장 실패')}finally{btn.disabled=false;btn.textContent='모든 장 저장 (zip)'}};
 }
-function igThumb(){const p=cur,th=p.insta.thumb;if(!th.title)Object.assign(th,{tag:p.keywords.main||'',q:'',title:p.blog.title||p.topic,sub:''});th.q=th.q||'';
+function thumbOf(p){const th=p.insta.thumb;if(!th.title)Object.assign(th,{tag:'',q:p.topic||'',title:p.blog.title||p.topic,sub:''});if(th.q==null||th.q==='')th.q=p.topic||'';if(!th.pose)th.pose='02';return th}
+function thumbText(th){return (th.tag||'')+th.q+th.title+th.sub+SET.name+'상담 메모 실 Q. 의뢰인 질문 A. 답 LINKING YOUR NEEDS 현행 법령 기준 0123456789."·'}
+function igThumb(){const p=cur,th=thumbOf(p);
  $('#ig').innerHTML=`<div class="editor"><div class="canvasbox"><canvas id="tv" aria-label="썸네일 미리보기"></canvas></div><div>
-  <p class="hint">네이버 블로그 대표 이미지 <b>01_썸네일.png</b> (1080×1080, 린세무사 브랜드 디자인). 블로그 초안을 쓰면 자동으로 채워져요.</p>
-  <label class="k" for="tTag">상단 주제 태그</label><input id="tTag" value="${esc(th.tag)}">
-  <label class="k" for="tQ">질문 한 줄 (제목 위, 작은 글씨)</label><input id="tQ" value="${esc(th.q)}" placeholder="예: 매달 넣는 돈도 신고하나요?">
-  <label class="k" for="tTitle"><b>큰 제목</b> · 답·숫자 위주, ==핵심 단어== 형광펜</label><textarea id="tTitle" style="min-height:90px">${esc(th.title)}</textarea>
-  <label class="k" for="tSub">부제</label><input id="tSub" value="${esc(th.sub)}">
+  <p class="hint">네이버 블로그 대표 이미지 <b>01_썸네일.png</b> (1080×1080, ‘상담 메모’ 디자인 — 드라이브 _자동화_템플릿과 같은 규격). 블로그 초안을 쓰면 자동으로 채워져요.</p>
+  <label class="k" for="tQ"><b>Q. 의뢰인 질문</b> · 펜 손글씨, 두 줄 안</label><textarea id="tQ" style="min-height:70px" placeholder="예: 아이 세뱃돈 모아둔 거, 나중에 세금 나와요?">${esc(th.q)}</textarea>
+  <label class="k" for="tTitle"><b>A. 린세무사 답</b> · 개구 손글씨, 2~4줄</label><textarea id="tTitle" style="min-height:110px">${esc(th.title)}</textarea>
+  <p class="hint" style="margin:4px 0 0">==형광펜== · ((빨간 동그라미)) · {{네이비 동그라미}} · !!빨간 글씨!! · 줄바꿈은 엔터</p>
+  <label class="k" for="tSub">작은 메모 (답 아래 회색 글씨)</label><textarea id="tSub" style="min-height:60px" placeholder="예: 두 가족 시간표로 비교 · 아이 통장">${esc(th.sub)}</textarea>
+  <label class="k" for="tTag">상단 바 오른쪽</label><input id="tTag" value="${esc(th.tag)}" placeholder="비우면 ‘${esc(ymLabel(p.basis))} · ${esc(SET.name)} 상담실’">
+  <span class="k">사진 속 린세무사 표정</span><div class="row" role="radiogroup" aria-label="린세무사 표정">${POSES.map(([k,n])=>`<button class="sm ${th.pose===k?'gold':'ghost'}" role="radio" aria-checked="${th.pose===k}" data-pose="${k}"><img src="lyn/pose_${k}.jpg" alt="" width="28" height="28" style="border-radius:50%"> ${n}</button>`).join('')}</div>
   <div class="row" style="margin-top:10px"><button class="gold" id="tSave">01_썸네일.png 저장</button></div></div></div>`;
- const cv=$('#tv');let rt;const redraw=async()=>{await ensureFonts(th.tag+(th.q||'')+th.title+th.sub+SET.name+'LINKING YOUR NEEDS 0123456789.');await renderThumb(cv,th,p.basis)};redraw();
+ const cv=$('#tv');let rt;const redraw=async()=>{await ensureFonts(thumbText(th));await renderThumb(cv,th,p.basis)};redraw();
  const up=(k,v)=>{th[k]=v;Store.save(p,false);clearTimeout(rt);rt=setTimeout(redraw,200)};
  $('#tTag').oninput=e=>up('tag',e.target.value);$('#tQ').oninput=e=>up('q',e.target.value);$('#tTitle').oninput=e=>up('title',e.target.value);$('#tSub').oninput=e=>up('sub',e.target.value);
- $('#tSave').onclick=async()=>{const c=document.createElement('canvas');await renderThumb(c,th,p.basis);if(await saveFile('01_썸네일.png',await toBlob(c))){toast('저장했어요');Drive.auto(p,'thumb')}};
+ $$('[data-pose]').forEach(b=>b.onclick=()=>{th.pose=b.dataset.pose;Store.save(p,false);$$('[data-pose]').forEach(x=>{const on=x===b;x.classList.toggle('gold',on);x.classList.toggle('ghost',!on);x.setAttribute('aria-checked',on)});redraw()});
+ $('#tSave').onclick=async()=>{await ensureFonts(thumbText(th));const c=document.createElement('canvas');await renderThumb(c,th,p.basis);if(await saveFile('01_썸네일.png',await toBlob(c))){toast('저장했어요');Drive.auto(p,'thumb')}};
 }
 function igReels(){const p=cur,R=p.insta.reels;
  const rows=(R.script||'').split('\n').filter(l=>l.includes('|')).map(l=>l.split('|').map(x=>x.trim()));
